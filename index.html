@@ -3,13 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>🦋 行李確認清單 🦋</title>
+    <title>行李確認清單</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
     <style>
-        /* 《魔法滿屋》Encanto 鮮豔主題色彩：預設【👩🏻 璇璇】洋紅紫 × 陽光金黃 × 暖米底 */
+        /* 《魔法滿屋》Encanto 鮮豔主題色彩：預設【🌺 璇璇】洋紅紫 × 陽光金黃 × 暖米底 */
         :root {
             --bg-main: #FFF8E7;
             --bg-header: rgba(255, 248, 231, 0.95);
@@ -36,7 +36,7 @@
             --shadow-nav: 0 -6px 22px rgba(42, 22, 36, 0.12);
         }
 
-        /* 切換為【👶🏻 啊依咕の清單】翡翠綠 × 寶石藍 × 陽光金黃 */
+        /* 切換為【🌿 啊依咕の清單】翡翠綠 × 寶石藍 × 陽光金黃 */
         body.theme-ayigu {
             --bg-main: #F4FBF8;
             --bg-header: rgba(244, 251, 248, 0.95);
@@ -251,14 +251,14 @@
                 <div class="flex items-center gap-2 min-w-0">
                     <div id="header-icon" class="w-9 h-9 rounded-2xl flex items-center justify-center text-lg text-white shrink-0" style="background: var(--magic-grad); box-shadow: 0 0 12px rgba(255, 179, 0, 0.45);">🦋</div>
                     <div class="min-w-0">
-                        <h1 class="font-magic text-[15px] font-bold leading-tight truncate" style="color: var(--text-main);">✨ 魔法滿屋・行李確認清單</h1>
-                        <p class="text-[11px] truncate" style="color: var(--text-sub);">🌺 進度自動儲存 🌼</p>
+                        <h1 class="font-magic text-[15px] font-bold leading-tight truncate" style="color: var(--text-main);">行李確認清單</h1>
+                        <p class="text-[11px] truncate" style="color: var(--text-sub);">進度自動儲存</p>
                     </div>
                 </div>
 
                 <!-- 兩人合計魔法漸層進度條 -->
                 <div class="text-right shrink-0 w-28">
-                    <div id="grand-progress-text" class="text-[11px] font-bold mb-1" style="color: var(--text-main);">合計 0/133 (0%)</div>
+                    <div id="grand-progress-text" class="text-[11px] font-bold mb-1" style="color: var(--text-main);">合計 0/141 (0%)</div>
                     <div class="w-full h-2 rounded-full overflow-hidden theme-soft border theme-border p-0.5">
                         <div id="grand-progress-bar" class="h-full rounded-full transition-all duration-300" style="width: 0%; background: var(--rainbow-grad); box-shadow: 0 0 8px rgba(255, 179, 0, 0.55);"></div>
                     </div>
@@ -269,11 +269,11 @@
             <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl theme-soft border theme-border mb-2">
                 <button id="tab-xuan" onclick="switchPerson('xuan')" class="flex items-center justify-between px-3 py-1.5 rounded-xl text-[13px] font-bold transition-all shadow-sm" style="background: linear-gradient(135deg, #D81B60 0%, #F4511E 100%); color: #FFFFFF; box-shadow: 0 0 10px rgba(216, 27, 96, 0.35);">
                     <span>🌺 璇璇</span>
-                    <span id="badge-xuan" class="text-[11px] px-2 py-0.5 rounded-full bg-white/25 text-white">0/91</span>
+                    <span id="badge-xuan" class="text-[11px] px-2 py-0.5 rounded-full bg-white/25 text-white">0/90</span>
                 </button>
                 <button id="tab-ayigu" onclick="switchPerson('ayigu')" class="flex items-center justify-between px-3 py-1.5 rounded-xl text-[13px] font-bold transition-all" style="color: var(--text-sub);">
                     <span>🌿 啊依咕の清單</span>
-                    <span id="badge-ayigu" class="text-[11px] px-2 py-0.5 rounded-full theme-card" style="color: var(--text-sub);">0/42</span>
+                    <span id="badge-ayigu" class="text-[11px] px-2 py-0.5 rounded-full theme-card" style="color: var(--text-sub);">0/51</span>
                 </button>
             </div>
 
@@ -367,7 +367,7 @@
         
         <!-- 當前人員進度與一鍵全部展開/收合控制列 -->
         <div class="flex items-center justify-between text-[11px] font-bold mb-2.5 px-1" style="color: var(--text-main);">
-            <span id="person-progress-stat">🌺 璇璇：已完成 0 / 91 項 (0%)</span>
+            <span id="person-progress-stat">🌺 璇璇：已完成 0 / 90 項 (0%)</span>
             <button id="expand-all-btn" onclick="toggleExpandAll()" class="px-2.5 py-1 rounded-xl theme-gold-pill text-[11px] font-bold">
                 展開全部大項
             </button>
@@ -426,7 +426,7 @@
     </div>
 
     <script>
-        const STORAGE_KEY = 'dual_packing_checklist_encanto_v4';
+        const STORAGE_KEY = 'dual_packing_checklist_encanto_v5';
 
         // 預設大項結構
         const DEFAULT_CATEGORIES = {
@@ -505,7 +505,7 @@
                 { id: 'x_50', cat: 'skincare', text: '私密油', checked: false },
                 { id: 'x_51', cat: 'skincare', text: '臉部油', checked: false },
 
-                // 💤 睡覺用品 (10 項)
+                // 💤 睡覺用品 (9 項，已移除三多芝麻明)
                 { id: 'x_52', cat: 'sleep', text: '耳塞', checked: false },
                 { id: 'x_53', cat: 'sleep', text: '耳機', checked: false },
                 { id: 'x_54', cat: 'sleep', text: '安眠藥', checked: false },
@@ -515,7 +515,6 @@
                 { id: 'x_58', cat: 'sleep', text: '唇膜', checked: false },
                 { id: 'x_59', cat: 'sleep', text: '眼罩', checked: false },
                 { id: 'x_60', cat: 'sleep', text: '按摩器', checked: false },
-                { id: 'x_61', cat: 'sleep', text: '三多芝麻明', checked: false },
 
                 // 👗 衣服 & 配件 (15 項)
                 { id: 'x_62', cat: 'clothes', text: '內衣', checked: false },
@@ -554,7 +553,7 @@
                 { id: 'x_91', cat: 'tech', text: '充電頭', checked: false }
             ],
             ayigu: [
-                // 🍼 吃吃 (15 項)
+                // 🍼 吃吃 (19 項，已加入奶瓶、奶瓶清潔劑、奶瓶刷、奶瓶晾乾架)
                 { id: 'a_1', cat: 'eat', text: 'Q貝', checked: false },
                 { id: 'a_2', cat: 'eat', text: '奶粉', checked: false },
                 { id: 'a_3', cat: 'eat', text: '零食', checked: false },
@@ -570,6 +569,10 @@
                 { id: 'a_13', cat: 'eat', text: '手掌盒', checked: false },
                 { id: 'a_14', cat: 'eat', text: '食物剪刀', tag: '須託運', checked: false },
                 { id: 'a_15', cat: 'eat', text: '圍兜兜', checked: false },
+                { id: 'a_43', cat: 'eat', text: '奶瓶', checked: false },
+                { id: 'a_44', cat: 'eat', text: '奶瓶清潔劑', tag: '液體限制', checked: false },
+                { id: 'a_45', cat: 'eat', text: '奶瓶刷', checked: false },
+                { id: 'a_46', cat: 'eat', text: '奶瓶晾乾架', checked: false },
 
                 // 👕 穿穿 (11 項)
                 { id: 'a_16', cat: 'wear', text: '外出短袖上衣', checked: false },
@@ -584,11 +587,16 @@
                 { id: 'a_25', cat: 'wear', text: '外套', checked: false },
                 { id: 'a_26', cat: 'wear', text: '平安符', checked: false },
 
-                // 🎒 隨身包包 (4 項)
+                // 🎒 隨身包包 (9 項，已加入小餅乾、水壺、小玩具、畫筆、畫本)
                 { id: 'a_27', cat: 'bag', text: '防蚊液', tag: '液體限制', checked: false },
                 { id: 'a_28', cat: 'bag', text: '酒精紙巾', checked: false },
                 { id: 'a_29', cat: 'bag', text: '濕紙巾', checked: false },
                 { id: 'a_30', cat: 'bag', text: '消毒噴霧', tag: '液體限制', checked: false },
+                { id: 'a_47', cat: 'bag', text: '小餅乾', checked: false },
+                { id: 'a_48', cat: 'bag', text: '水壺', checked: false },
+                { id: 'a_49', cat: 'bag', text: '小玩具', checked: false },
+                { id: 'a_50', cat: 'bag', text: '畫筆', checked: false },
+                { id: 'a_51', cat: 'bag', text: '畫本', checked: false },
 
                 // 🌡️ 藥藥 (3 項)
                 { id: 'a_31', cat: 'med', text: '退燒藥', tag: '液體限制', checked: false },
@@ -626,9 +634,7 @@
 
         function loadState() {
             try {
-                const raw = localStorage.getItem(STORAGE_KEY)
-                    || localStorage.getItem('dual_packing_checklist_sage_yellow_v3')
-                    || localStorage.getItem('dual_packing_checklist_sage_yellow_v2');
+                const raw = localStorage.getItem(STORAGE_KEY);
                 if (raw) {
                     const parsed = JSON.parse(raw);
                     state.categories = parsed.categories && Array.isArray(parsed.categories.xuan)
@@ -637,13 +643,6 @@
                     state.items = parsed.items && Array.isArray(parsed.items.xuan)
                         ? parsed.items
                         : JSON.parse(JSON.stringify(DEFAULT_ITEMS));
-
-                    if (!state.categories.ayigu.some(c => c.id === 'sleep_ayigu')) {
-                        state.categories.ayigu.push({ id: 'sleep_ayigu', name: '睡覺', emoji: '💤', fullTitle: '睡覺' });
-                        const sleepDefaults = DEFAULT_ITEMS.ayigu.filter(i => i.cat === 'sleep_ayigu');
-                        state.items.ayigu.push(...JSON.parse(JSON.stringify(sleepDefaults)));
-                    }
-                    saveState();
                 } else {
                     state = {
                         categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),
@@ -1068,8 +1067,8 @@
             if (pTotal > 0 && pDone === pTotal) {
                 banner.classList.remove('hidden');
                 banner.textContent = isXuan
-                    ? '✨ 🌺 璇璇的所有行李都打包完成囉！'
-                    : '✨ 🌿 啊依咕的所有用品都打包完成囉！';
+                    ? '✨ 奇蹟降臨！🌺 璇璇的所有行李都打包完成囉！'
+                    : '✨ 奇蹟降臨！🌿 啊依咕的所有用品都打包完成囉！';
             } else {
                 banner.classList.add('hidden');
             }
@@ -1081,7 +1080,7 @@
             const cats = [allOption, ...state.categories[activePerson]];
             const items = state.items[activePerson];
 
-            container.innerHTML = cats.map((c, idx) => {
+            container.innerHTML = cats.map(c => {
                 const catItems = c.id === 'all' ? items : items.filter(i => i.cat === c.id);
                 const left = catItems.filter(i => !i.checked).length;
                 const isAllDone = catItems.length > 0 && left === 0;
@@ -1134,7 +1133,7 @@
 
                 html += `
                     <section class="rounded-2xl magic-card ${doorClass} overflow-hidden">
-                        <!-- 奇蹟房門分類標題列（點擊展開或縮起） -->
+                        <!-- 分類標題列（點擊展開或縮起） -->
                         <div onclick="toggleCategoryExpand('${cat.id}')" class="flex items-center justify-between px-3.5 py-3 cursor-pointer select-none transition-colors ${isExpanded ? 'border-b theme-border theme-soft/70' : ''}">
                             <div class="flex items-center gap-2 min-w-0">
                                 <span class="text-base shrink-0">${cat.emoji}</span>
