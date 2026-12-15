@@ -7,57 +7,123 @@
   <meta name="apple-mobile-web-app-title" content="行李確認清單">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="theme-color" content="#FFF8E7">
-  <link rel="icon" type="image/png" href="./行李.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="./行李.png">
+  <meta name="theme-color" content="#FAF7F2">
+
+  <!-- 內嵌手繪可愛行李箱 Icon（保留暖陽金橘手繪行李箱圖示，免外部圖檔） -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23F6D365'/%3E%3Cstop offset='100%25' stop-color='%23FDA085'/%3E%3C/linearGradient%3E%3ClinearGradient id='s' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23FFF3CD'/%3E%3Cstop offset='100%25' stop-color='%23F59E42'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='42' fill='url(%23g)'/%3E%3Crect x='11' y='11' width='158' height='158' rx='33' fill='none' stroke='%23FFFFFF' stroke-width='2.5' stroke-dasharray='6 5' opacity='0.8'/%3E%3Crect x='74' y='28' width='32' height='26' rx='6' fill='none' stroke='%235D4037' stroke-width='4.5'/%3E%3Crect x='80' y='24' width='20' height='7' rx='3' fill='%23E07A5F'/%3E%3Crect x='48' y='50' width='84' height='96' rx='15' fill='url(%23s)' stroke='%235D4037' stroke-width='3.5'/%3E%3Crect x='58' y='60' width='64' height='76' rx='9' fill='%23FFFBEB' stroke='%235D4037' stroke-width='2'/%3E%3Crect x='65' y='50' width='8' height='96' fill='%23E07A5F'/%3E%3Crect x='107' y='50' width='8' height='96' fill='%23E07A5F'/%3E%3Crect x='62' y='83' width='14' height='8' rx='2.5' fill='%23F4D35E' stroke='%235D4037' stroke-width='1.5'/%3E%3Crect x='104' y='83' width='14' height='8' rx='2.5' fill='%23F4D35E' stroke='%235D4037' stroke-width='1.5'/%3E%3Cpath d='M76,50 Q90,40 104,50' fill='none' stroke='%235D4037' stroke-width='4.5' stroke-linecap='round'/%3E%3Ccircle cx='63' cy='151' r='6.5' fill='%235D4037'/%3E%3Ccircle cx='117' cy='151' r='6.5' fill='%235D4037'/%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" sizes="180x180" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23F6D365'/%3E%3Cstop offset='100%25' stop-color='%23FDA085'/%3E%3C/linearGradient%3E%3ClinearGradient id='s' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23FFF3CD'/%3E%3Cstop offset='100%25' stop-color='%23F59E42'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='42' fill='url(%23g)'/%3E%3Crect x='11' y='11' width='158' height='158' rx='33' fill='none' stroke='%23FFFFFF' stroke-width='2.5' stroke-dasharray='6 5' opacity='0.8'/%3E%3Crect x='74' y='28' width='32' height='26' rx='6' fill='none' stroke='%235D4037' stroke-width='4.5'/%3E%3Crect x='80' y='24' width='20' height='7' rx='3' fill='%23E07A5F'/%3E%3Crect x='48' y='50' width='84' height='96' rx='15' fill='url(%23s)' stroke='%235D4037' stroke-width='3.5'/%3E%3Crect x='58' y='60' width='64' height='76' rx='9' fill='%23FFFBEB' stroke='%235D4037' stroke-width='2'/%3E%3Crect x='65' y='50' width='8' height='96' fill='%23E07A5F'/%3E%3Crect x='107' y='50' width='8' height='96' fill='%23E07A5F'/%3E%3Crect x='62' y='83' width='14' height='8' rx='2.5' fill='%23F4D35E' stroke='%235D4037' stroke-width='1.5'/%3E%3Crect x='104' y='83' width='14' height='8' rx='2.5' fill='%23F4D35E' stroke='%235D4037' stroke-width='1.5'/%3E%3Cpath d='M76,50 Q90,40 104,50' fill='none' stroke='%235D4037' stroke-width='4.5' stroke-linecap='round'/%3E%3Ccircle cx='63' cy='151' r='6.5' fill='%235D4037'/%3E%3Ccircle cx='117' cy='151' r='6.5' fill='%235D4037'/%3E%3C/svg%3E">
+
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
   <style>
+    /* 手繪小清新色彩變數：預設【🌺 璇璇】溫潤米紙白 × 粉彩玫瑰茶 × 可可棕線條 */
     :root {
-      --bg: #FFF8E7; --card: #FFFFFF; --soft: #FFF0F6;
-      --ink: #2A1624; --sub: #5E3A52; --muted: #9A788E;
-      --accent: #D81B60; --accent2: #F4511E; --gold: #FFB300;
-      --gold-soft: #FFF4CC; --gold-ink: #4A3200; --border: #F6C6D8;
-      --grad: linear-gradient(135deg, #D81B60 0%, #F4511E 55%, #FFB300 100%);
-      --bar: linear-gradient(90deg, #D81B60, #F4511E, #FFB300, #00897B, #1E88E5);
+      --bg: #FAF7F2;
+      --card: #FFFFFF;
+      --soft: #F7EFEA;
+      --ink: #4A3B32;
+      --sub: #7D6B5D;
+      --muted: #B0A094;
+      --accent: #D9828B;
+      --accent-soft: #FBECEF;
+      --border: #DFD3C8;
+      --sketch-line: #5D4A3E;
+      --pill-bg: #F3EAD8;
+      --pill-ink: #5C4B32;
     }
+
+    /* 切換為【🌿 啊依咕の清單】清新鼠尾草綠 × 奶油黃 */
     body.ayigu {
-      --bg: #F4FBF8; --soft: #E6F5F1; --ink: #132A28; --sub: #2F5854; --muted: #6C8F8B;
-      --accent: #00897B; --accent2: #1E88E5; --border: #B2DFDB;
-      --grad: linear-gradient(135deg, #00897B 0%, #1E88E5 55%, #FFB300 100%);
+      --bg: #F6F9F5;
+      --soft: #ECF3EA;
+      --ink: #384439;
+      --sub: #647566;
+      --muted: #98A89A;
+      --accent: #739E82;
+      --accent-soft: #E5F1E8;
+      --border: #CDD9CE;
+      --sketch-line: #49594B;
+      --pill-bg: #F5EED6;
+      --pill-ink: #554D32;
     }
+
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
     body {
-      margin: 0; font-family: 'Noto Sans TC', sans-serif;
-      background: var(--bg); color: var(--ink);
+      margin: 0;
+      font-family: 'Zen Maru Gothic', 'Noto Sans TC', sans-serif;
+      background-color: var(--bg);
+      /* 淡淡的手繪手帳方格紋底色 */
+      background-image: radial-gradient(var(--border) 0.75px, transparent 0.75px);
+      background-size: 18px 18px;
+      color: var(--ink);
       padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px));
       overflow-x: hidden;
+      transition: background-color 0.25s ease;
     }
+
     header {
       position: sticky; top: 0; z-index: 30;
-      background: rgba(255,255,255,0.92); backdrop-filter: blur(10px);
-      border-bottom: 2px solid var(--border);
+      background: rgba(250, 247, 242, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1.5px dashed var(--border);
     }
-    body.ayigu header { background: rgba(244,251,248,0.94); }
-    .card {
-      background: var(--card); border: 1.5px solid var(--border);
-      border-radius: 16px; overflow: hidden;
-      box-shadow: 0 4px 14px rgba(0,0,0,0.05);
+    body.ayigu header { background: rgba(246, 249, 245, 0.94); }
+
+    /* 手繪小清新卡片：微不規則手繪圓角與溫潤描邊陰影 */
+    .sketch-card {
+      background: var(--card);
+      border: 1.5px solid var(--sketch-line);
+      border-radius: 18px 15px 17px 14px;
+      box-shadow: 2px 3px 0px var(--border);
+      overflow: hidden;
     }
-    .card::before {
-      content: ""; display: block; height: 4px;
-      background: repeating-linear-gradient(90deg,#D81B60 0 12px,#FFB300 12px 24px,#00897B 24px 36px,#1E88E5 36px 48px);
+
+    .sketch-btn {
+      border: 1.5px solid var(--sketch-line);
+      border-radius: 14px 12px 14px 11px;
+      box-shadow: 1.5px 2px 0px var(--border);
+      transition: transform 0.12s ease;
     }
-    .gold-pill { background: var(--gold-soft); color: var(--gold-ink); border: 1px solid rgba(255,179,0,0.45); }
-    .done-glow { background: linear-gradient(135deg,#FFB300,#FF8F00); color: #fff; box-shadow: 0 0 10px rgba(255,179,0,0.6); }
-    .checked .box { background: linear-gradient(135deg,#FFB300,#FF8F00); border-color: #FFB300; box-shadow: 0 0 10px rgba(255,179,0,0.7); }
-    .checked .lbl { text-decoration: line-through; color: var(--muted); }
-    .checked { opacity: 0.65; background: rgba(255,244,204,0.25); }
-    .chev { transition: transform 0.2s; }
+    .sketch-btn:active { transform: translate(1px, 1px); box-shadow: none; }
+
+    .soft-pill {
+      background: var(--pill-bg);
+      color: var(--pill-ink);
+      border: 1px dashed var(--sketch-line);
+    }
+
+    .done-pill {
+      background: var(--accent);
+      color: #FFFFFF;
+      border: 1.5px solid var(--sketch-line);
+    }
+
+    /* 手繪勾選框 */
+    .box {
+      border: 1.8px solid var(--sketch-line);
+      border-radius: 7px 6px 8px 6px;
+      background: #FFFDF9;
+      transition: all 0.18s ease;
+    }
+    .checked .box {
+      background: var(--accent);
+      border-color: var(--sketch-line);
+    }
+    .checked .lbl {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+    .checked { opacity: 0.62; }
+
+    .chev { transition: transform 0.2s ease; }
     .open .chev { transform: rotate(180deg); }
+
+    /* 底部固定導覽列（隔離水平滑動，防止連帶滑動主畫面） */
     .nav-wrap {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
-      background: var(--card); border-top: 2px solid var(--border);
+      background: var(--card);
+      border-top: 1.5px dashed var(--sketch-line);
       padding: 10px 0 calc(14px + env(safe-area-inset-bottom, 0px));
       touch-action: none;
     }
@@ -66,64 +132,82 @@
       touch-action: pan-x; overscroll-behavior: contain; scrollbar-width: none;
     }
     .nav-scroll::-webkit-scrollbar { display: none; }
-    .tag { font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 6px; }
-    .t-chk { background:#FFF3E0; color:#E65100; border:1px solid #FFB74D; }
-    .t-bag { background:#E3F2FD; color:#0D47A1; border:1px solid #64B5F6; }
-    .t-pwr { background:#FCE4EC; color:#AD1457; border:1px solid #F48FB1; }
-    .t-liq { background:#E0F2F1; color:#004D40; border:1px solid #4DB6AC; }
+
+    /* 簡潔手繪風安檢提醒小標籤 */
+    .tag { font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 8px; border: 1px solid; }
+    .t-chk { background: #FFF6E6; color: #A6631B; border-color: #E5BA73; }
+    .t-bag { background: #EBF4FA; color: #2D6A8E; border-color: #96C2DB; }
+    .t-pwr { background: #FDECEF; color: #A84452; border-color: #E39AA4; }
+    .t-liq { background: #EDF6F1; color: #366B52; border-color: #93C4AC; }
   </style>
 </head>
 <body>
   <header class="py-2.5">
     <div class="max-w-lg mx-auto px-3.5">
-      <div class="flex items-center justify-between gap-2 mb-2">
-        <div class="flex items-center gap-2 min-w-0">
-          <img src="./行李.png" alt="行李圖示" class="w-8 h-8 rounded-xl object-cover border shrink-0" style="border-color:var(--gold)">
+      <!-- 頂部標題與可愛手繪行李箱圖示 -->
+      <div class="flex items-center justify-between gap-2 mb-2.5">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <!-- 保留可愛手繪行李箱 SVG -->
+          <div class="w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 sketch-btn" style="background: linear-gradient(135deg, #F6D365 0%, #FDA085 100%);">
+            <svg viewBox="0 0 64 64" class="w-6 h-6" aria-hidden="true">
+              <rect x="25" y="7" width="14" height="11" rx="3" fill="none" stroke="#4A3B32" stroke-width="3"/>
+              <rect x="15" y="17" width="34" height="38" rx="7" fill="#FFF3CD" stroke="#4A3B32" stroke-width="3"/>
+              <line x1="23" y1="17" x2="23" y2="55" stroke="#E07A5F" stroke-width="3.5"/>
+              <line x1="41" y1="17" x2="41" y2="55" stroke="#E07A5F" stroke-width="3.5"/>
+              <circle cx="21" cy="57" r="2.8" fill="#4A3B32"/>
+              <circle cx="43" cy="57" r="2.8" fill="#4A3B32"/>
+            </svg>
+          </div>
           <div class="min-w-0">
-            <h1 class="text-[15px] font-bold truncate">行李確認清單</h1>
+            <h1 class="text-[16px] font-bold tracking-wide truncate">行李確認清單</h1>
             <p class="text-[11px] truncate" style="color:var(--sub)">進度自動儲存</p>
           </div>
         </div>
+
+        <!-- 兩人合計進度條 -->
         <div class="text-right w-28 shrink-0">
           <div id="grand-txt" class="text-[11px] font-bold mb-1">合計 0/141 (0%)</div>
-          <div class="h-2 rounded-full overflow-hidden p-0.5 border" style="background:var(--soft);border-color:var(--border)">
-            <div id="grand-bar" class="h-full rounded-full transition-all" style="width:0%;background:var(--bar)"></div>
+          <div class="h-2.5 rounded-full overflow-hidden p-0.5 bg-white" style="border: 1.5px solid var(--sketch-line);">
+            <div id="grand-bar" class="h-full rounded-full transition-all duration-300" style="width:0%; background: var(--accent);"></div>
           </div>
         </div>
       </div>
 
-      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl border mb-2" style="background:var(--soft);border-color:var(--border)">
-        <button id="tab-xuan" onclick="switchPerson('xuan')" class="flex items-center justify-between px-3 py-1.5 rounded-xl text-[13px] font-bold text-white" style="background:var(--grad)">
+      <!-- 雙人員切換按鈕 -->
+      <div class="grid grid-cols-2 gap-2 mb-2.5">
+        <button id="tab-xuan" onclick="switchPerson('xuan')" class="sketch-btn flex items-center justify-between px-3 py-1.5 text-[13px] font-bold text-white" style="background: var(--accent);">
           <span>🌺 璇璇</span><span id="b-xuan" class="text-[11px] px-2 py-0.5 rounded-full bg-white/25">0/90</span>
         </button>
-        <button id="tab-ayigu" onclick="switchPerson('ayigu')" class="flex items-center justify-between px-3 py-1.5 rounded-xl text-[13px] font-bold" style="color:var(--sub)">
-          <span>🌿 啊依咕の清單</span><span id="b-ayigu" class="text-[11px] px-2 py-0.5 rounded-full bg-white">0/51</span>
+        <button id="tab-ayigu" onclick="switchPerson('ayigu')" class="sketch-btn flex items-center justify-between px-3 py-1.5 text-[13px] font-bold bg-white" style="color: var(--sub);">
+          <span>🌿 啊依咕の清單</span><span id="b-ayigu" class="text-[11px] px-2 py-0.5 rounded-full" style="background: var(--soft);">0/51</span>
         </button>
       </div>
 
+      <!-- 緊湊工具列 -->
       <div class="flex items-center gap-1.5">
         <div class="relative flex-1 min-w-0">
-          <input id="q-input" oninput="setQuery(this.value)" placeholder="🔍 搜尋物品..." class="w-full h-8 pl-2.5 pr-6 rounded-xl text-xs bg-white border outline-none" style="border-color:var(--border)">
+          <input id="q-input" oninput="setQuery(this.value)" placeholder="✎ 搜尋物品..." class="w-full h-8 pl-2.5 pr-6 rounded-xl text-xs bg-white outline-none" style="border: 1.5px solid var(--sketch-line);">
           <button id="q-clr" onclick="setQuery('')" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-xs" style="color:var(--muted)">✕</button>
         </div>
-        <button id="btn-unpacked" onclick="toggleUnpacked()" class="h-8 px-2.5 rounded-xl text-[11px] font-bold bg-white border shrink-0" style="border-color:var(--border)">未打包</button>
-        <button onclick="toggleDrawer()" class="h-8 px-2.5 rounded-xl text-[11px] font-bold gold-pill shrink-0">＋ 新增</button>
-        <button id="btn-edit" onclick="toggleEdit()" class="h-8 px-2 rounded-xl text-[11px] font-bold shrink-0">編輯</button>
+        <button id="btn-unpacked" onclick="toggleUnpacked()" class="sketch-btn h-8 px-2.5 text-[11px] font-bold bg-white shrink-0">未打包</button>
+        <button onclick="toggleDrawer()" class="sketch-btn h-8 px-2.5 text-[11px] font-bold soft-pill shrink-0">＋ 新增</button>
+        <button id="btn-edit" onclick="toggleEdit()" class="h-8 px-2 rounded-xl text-[11px] font-bold shrink-0" style="color: var(--sub);">編輯</button>
       </div>
 
-      <div id="drawer" class="hidden mt-2 card">
+      <!-- 可收合的精簡新增小表單 -->
+      <div id="drawer" class="hidden mt-2 sketch-card">
         <div class="p-2.5 space-y-2">
-          <div class="flex items-center justify-between border-b pb-1.5" style="border-color:var(--border)">
+          <div class="flex items-center justify-between border-b border-dashed pb-1.5" style="border-color:var(--border)">
             <div class="flex gap-1.5">
-              <button id="m-item" onclick="setAddMode('item')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-white" style="background:var(--grad)">新增物品</button>
-              <button id="m-cat" onclick="setAddMode('cat')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold gold-pill">新增大項</button>
+              <button id="m-item" onclick="setAddMode('item')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-white" style="background:var(--accent)">新增物品</button>
+              <button id="m-cat" onclick="setAddMode('cat')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold soft-pill">新增大項</button>
             </div>
             <button onclick="toggleDrawer(false)" class="text-xs px-1.5" style="color:var(--muted)">✕</button>
           </div>
           <div id="p-item" class="space-y-1.5">
             <div class="flex gap-1.5">
-              <select id="sel-cat" class="flex-1 h-8 px-2 rounded-xl text-xs border outline-none" style="background:var(--soft);border-color:var(--border)"></select>
-              <select id="sel-tag" class="w-28 h-8 px-2 rounded-xl text-xs border outline-none shrink-0" style="background:var(--soft);border-color:var(--border)">
+              <select id="sel-cat" class="flex-1 h-8 px-2 rounded-xl text-xs outline-none" style="background:var(--soft);border:1.5px solid var(--sketch-line)"></select>
+              <select id="sel-tag" class="w-28 h-8 px-2 rounded-xl text-xs outline-none shrink-0" style="background:var(--soft);border:1.5px solid var(--sketch-line)">
                 <option value="">無標籤</option>
                 <option value="須託運">✈️ 須託運</option>
                 <option value="須隨身手提">🎒 須隨身手提</option>
@@ -132,16 +216,16 @@
               </select>
             </div>
             <div class="flex gap-1.5">
-              <input id="inp-item" placeholder="輸入新物品名稱..." class="flex-1 min-w-0 h-8 px-2.5 rounded-xl text-xs border outline-none" style="background:var(--soft);border-color:var(--border)">
-              <button onclick="addItem()" class="h-8 px-3.5 rounded-xl text-xs font-bold text-white shrink-0" style="background:var(--grad)">加入</button>
+              <input id="inp-item" placeholder="輸入新物品名稱..." class="flex-1 min-w-0 h-8 px-2.5 rounded-xl text-xs outline-none" style="background:var(--soft);border:1.5px solid var(--sketch-line)">
+              <button onclick="addItem()" class="sketch-btn h-8 px-3.5 text-xs font-bold text-white shrink-0" style="background:var(--accent)">加入</button>
             </div>
           </div>
           <div id="p-cat" class="hidden flex gap-1.5">
-            <select id="sel-emoji" class="w-14 h-8 px-1 rounded-xl text-sm border text-center shrink-0" style="background:var(--soft);border-color:var(--border)">
+            <select id="sel-emoji" class="w-14 h-8 px-1 rounded-xl text-sm text-center shrink-0" style="background:var(--soft);border:1.5px solid var(--sketch-line)">
               <option>📦</option><option>💤</option><option>🧸</option><option>🎒</option><option>📄</option><option>🍱</option><option>🎁</option><option>🧼</option>
             </select>
-            <input id="inp-cat" placeholder="新大項名稱..." class="flex-1 min-w-0 h-8 px-2.5 rounded-xl text-xs border outline-none" style="background:var(--soft);border-color:var(--border)">
-            <button onclick="addCat()" class="h-8 px-3 rounded-xl text-xs font-bold gold-pill shrink-0">建立</button>
+            <input id="inp-cat" placeholder="新大項名稱..." class="flex-1 min-w-0 h-8 px-2.5 rounded-xl text-xs outline-none" style="background:var(--soft);border:1.5px solid var(--sketch-line)">
+            <button onclick="addCat()" class="sketch-btn h-8 px-3 text-xs font-bold soft-pill shrink-0">建立</button>
           </div>
         </div>
       </div>
@@ -151,9 +235,9 @@
   <main class="max-w-lg mx-auto px-3.5 pt-3">
     <div class="flex items-center justify-between text-[11px] font-bold mb-2.5 px-1">
       <span id="p-stat">🌺 璇璇：已完成 0 / 90 項 (0%)</span>
-      <button id="btn-exp-all" onclick="toggleAllExpand()" class="px-2.5 py-1 rounded-xl gold-pill">展開全部大項</button>
+      <button id="btn-exp-all" onclick="toggleAllExpand()" class="px-2.5 py-1 rounded-xl soft-pill">展開全部大項</button>
     </div>
-    <div id="done-banner" class="hidden mb-3 p-3 rounded-2xl text-center text-xs font-bold done-glow"></div>
+    <div id="done-banner" class="hidden mb-3 p-3 rounded-2xl text-center text-xs font-bold done-pill"></div>
     <div id="list-wrap" class="space-y-2.5"></div>
     <div class="mt-6 flex justify-center gap-4 text-[11px]" style="color:var(--muted)">
       <button onclick="askAction('reset')">🔄 重置本頁勾選</button>
@@ -164,26 +248,26 @@
 
   <nav class="nav-wrap"><div id="nav-scroll" class="nav-scroll max-w-lg mx-auto"></div></nav>
 
-  <div id="toast" class="fixed left-1/2 -translate-x-1/2 z-40 flex items-center gap-3 px-3.5 py-2 rounded-2xl text-xs text-white shadow-lg transition-all opacity-0 pointer-events-none translate-y-3" style="bottom:calc(82px + env(safe-area-inset-bottom,0px));background:#2A1624;border:1px solid var(--gold)">
+  <div id="toast" class="fixed left-1/2 -translate-x-1/2 z-40 flex items-center gap-3 px-3.5 py-2 rounded-2xl text-xs text-white shadow-md transition-all opacity-0 pointer-events-none translate-y-3" style="bottom:calc(82px + env(safe-area-inset-bottom,0px));background:var(--sketch-line)">
     <span id="toast-txt" class="truncate">已刪除</span>
-    <button onclick="undoDelete()" class="px-2.5 py-1 rounded-lg font-bold text-[11px] shrink-0" style="background:var(--gold);color:#2A1624">復原</button>
+    <button onclick="undoDelete()" class="px-2.5 py-0.5 rounded-lg font-bold text-[11px] shrink-0" style="background:#F6D365;color:#4A3B32">復原</button>
   </div>
 
-  <div id="modal" class="hidden fixed inset-0 z-50 items-center justify-center p-4" style="background:rgba(0,0,0,0.45)">
-    <div class="card w-full max-w-xs text-center">
+  <div id="modal" class="hidden fixed inset-0 z-50 items-center justify-center p-4" style="background:rgba(74,59,50,0.4)">
+    <div class="sketch-card w-full max-w-xs text-center">
       <div class="p-5">
         <h3 id="m-title" class="text-[15px] font-bold mb-1.5">確認操作</h3>
         <p id="m-desc" class="text-xs mb-4" style="color:var(--sub)"></p>
         <div class="flex gap-2">
-          <button onclick="closeModal()" class="flex-1 h-9 rounded-xl text-xs font-bold border" style="background:var(--soft);border-color:var(--border)">取消</button>
-          <button id="m-ok" class="flex-1 h-9 rounded-xl text-xs font-bold text-white" style="background:var(--grad)">確定</button>
+          <button onclick="closeModal()" class="sketch-btn flex-1 h-9 text-xs font-bold" style="background:var(--soft)">取消</button>
+          <button id="m-ok" class="sketch-btn flex-1 h-9 text-xs font-bold text-white" style="background:var(--accent)">確定</button>
         </div>
       </div>
     </div>
   </div>
 
   <script>
-    const KEY = 'packing_list_compact_v6';
+    const KEY = 'packing_list_sketch_v7';
     const DEF_CATS = {
       xuan: [
         { id:'makeup', name:'化妝品', emoji:'💄', full:'化妝品 & 髮型' },
@@ -232,10 +316,10 @@
 
     function load() {
       try {
-        const raw = localStorage.getItem(KEY);
-        if (raw) { const p = JSON.parse(raw); db.cats = p.cats; db.items = p.items; return; }
+        const raw = localStorage.getItem(KEY) || localStorage.getItem('packing_list_compact_v6');
+        if (raw) { const p = JSON.parse(raw); db.cats = p.cats; db.items = p.items; save(); return; }
       } catch(e){}
-      db = { cats: structuredClone(DEF_CATS), items: structuredClone(DEF_ITEMS) };
+      db = { cats: JSON.parse(JSON.stringify(DEF_CATS)), items: JSON.parse(JSON.stringify(DEF_ITEMS)) };
       save();
     }
     function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch(e){} }
@@ -245,10 +329,10 @@
       person = p; catFilter = 'all'; setQuery('');
       document.body.classList.toggle('ayigu', p === 'ayigu');
       const tx = document.getElementById('tab-xuan'), ta = document.getElementById('tab-ayigu');
-      tx.style.background = p==='xuan' ? 'var(--grad)' : 'transparent';
-      tx.style.color = p==='xuan' ? '#fff' : 'var(--sub)';
-      ta.style.background = p==='ayigu' ? 'var(--grad)' : 'transparent';
-      ta.style.color = p==='ayigu' ? '#fff' : 'var(--sub)';
+      tx.style.background = p==='xuan' ? 'var(--accent)' : '#FFFFFF';
+      tx.style.color = p==='xuan' ? '#FFFFFF' : 'var(--sub)';
+      ta.style.background = p==='ayigu' ? 'var(--accent)' : '#FFFFFF';
+      ta.style.color = p==='ayigu' ? '#FFFFFF' : 'var(--sub)';
       fillCats(); render(); scrollTo({top:0,behavior:'smooth'});
     }
 
@@ -266,10 +350,10 @@
 
     function setAddMode(m) {
       addMode = m;
-      document.getElementById('m-item').className = `px-2.5 py-1 rounded-lg text-[11px] font-bold ${m==='item'?'text-white':'gold-pill'}`;
-      document.getElementById('m-item').style.background = m==='item'?'var(--grad)':'';
-      document.getElementById('m-cat').className = `px-2.5 py-1 rounded-lg text-[11px] font-bold ${m==='cat'?'text-white':'gold-pill'}`;
-      document.getElementById('m-cat').style.background = m==='cat'?'var(--grad)':'';
+      document.getElementById('m-item').className = `px-2.5 py-1 rounded-lg text-[11px] font-bold ${m==='item'?'text-white':'soft-pill'}`;
+      document.getElementById('m-item').style.background = m==='item'?'var(--accent)':'';
+      document.getElementById('m-cat').className = `px-2.5 py-1 rounded-lg text-[11px] font-bold ${m==='cat'?'text-white':'soft-pill'}`;
+      document.getElementById('m-cat').style.background = m==='cat'?'var(--accent)':'';
       document.getElementById('p-item').classList.toggle('hidden', m!=='item');
       document.getElementById('p-cat').classList.toggle('hidden', m!=='cat');
     }
@@ -339,8 +423,8 @@
     function toggleUnpacked() {
       unpackedOnly = !unpackedOnly;
       const b = document.getElementById('btn-unpacked');
-      b.style.background = unpackedOnly ? 'var(--grad)' : '#fff';
-      b.style.color = unpackedOnly ? '#fff' : 'var(--ink)';
+      b.style.background = unpackedOnly ? 'var(--accent)' : '#FFFFFF';
+      b.style.color = unpackedOnly ? '#FFFFFF' : 'var(--ink)';
       render();
     }
 
@@ -355,8 +439,8 @@
       editMode = !editMode;
       const b = document.getElementById('btn-edit');
       b.textContent = editMode ? '完成' : '編輯';
-      b.style.background = editMode ? 'var(--grad)' : 'transparent';
-      b.style.color = editMode ? '#fff' : 'var(--ink)';
+      b.style.background = editMode ? 'var(--accent)' : 'transparent';
+      b.style.color = editMode ? '#FFFFFF' : 'var(--sub)';
       render();
     }
 
@@ -383,18 +467,18 @@
       document.getElementById('p-stat').textContent = `${person==='xuan'?'🌺 璇璇':'🌿 啊依咕'}：已完成 ${curDone} / ${curItems.length} 項 (${pPct}%)`;
       const ban = document.getElementById('done-banner');
       ban.classList.toggle('hidden', !(curItems.length && curDone === curItems.length));
-      ban.textContent = `✨ 打包完成！${person==='xuan'?'🌺 璇璇':'🌿 啊依咕'}的物品都準備好囉！`;
+      ban.textContent = `🌱 打包完成！${person==='xuan'?'🌺 璇璇':'🌿 啊依咕'}的物品都準備好囉！`;
 
       const allOpen = db.cats[person].length && db.cats[person].every(c => expanded[person][c.id]);
       document.getElementById('btn-exp-all').textContent = allOpen ? '收合全部大項' : '展開全部大項';
 
-      const navList = [{id:'all',name:'全部',emoji:'🦋'}, ...db.cats[person]];
+      const navList = [{id:'all',name:'全部',emoji:'🌼'}, ...db.cats[person]];
       document.getElementById('nav-scroll').innerHTML = navList.map(c => {
         const list = c.id==='all' ? curItems : curItems.filter(i=>i.cat===c.id);
         const rem = list.filter(i=>!i.checked).length, active = catFilter===c.id;
-        return `<button onclick="pickCat('${c.id}')" class="shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold border" style="${active?'background:var(--grad);color:#fff;border-color:transparent':'background:var(--soft);border-color:var(--border)'}">
+        return `<button onclick="pickCat('${c.id}')" class="sketch-btn shrink-0 flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold" style="${active?'background:var(--accent);color:#FFFFFF':'background:var(--soft);color:var(--ink)'}">
           <span>${c.emoji}</span><span>${esc(c.name)}</span>
-          <span class="text-[10px] px-1.5 rounded-full ${active?'bg-white/25':(list.length&&!rem?'done-glow':'gold-pill')}">${list.length&&!rem?'★':rem}</span>
+          <span class="text-[10px] px-1.5 rounded-full ${active?'bg-white/25 text-white':(list.length&&!rem?'done-pill':'soft-pill')}">${list.length&&!rem?'✓':rem}</span>
         </button>`;
       }).join('');
 
@@ -406,31 +490,31 @@
         shown += filt.length;
         if (!filt.length && (unpackedOnly || q)) return;
         const isOpen = !!(expanded[person][c.id] || q || unpackedOnly);
-        html += `<section class="card ${isOpen?'open':''}">
-          <div onclick="toggleExp('${c.id}')" class="flex items-center justify-between px-3.5 py-3 cursor-pointer ${isOpen?'border-b':''}" style="border-color:var(--border);background:${isOpen?'var(--soft)':'transparent'}">
+        html += `<section class="sketch-card ${isOpen?'open':''}">
+          <div onclick="toggleExp('${c.id}')" class="flex items-center justify-between px-3.5 py-3 cursor-pointer ${isOpen?'border-b border-dashed':''}" style="border-color:var(--border);background:${isOpen?'var(--soft)':'transparent'}">
             <div class="flex items-center gap-2 min-w-0">
               <span>${c.emoji}</span><h2 class="text-[14px] font-bold truncate">${esc(c.full)}</h2>
-              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${cItems.length&&cDone===cItems.length?'done-glow':'gold-pill'}">${cItems.length&&cDone===cItems.length?'★ 完成':`${cDone}/${cItems.length}`}</span>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${cItems.length&&cDone===cItems.length?'done-pill':'soft-pill'}">${cItems.length&&cDone===cItems.length?'✓ 完成':`${cDone}/${cItems.length}`}</span>
             </div>
             <div class="flex items-center gap-1 shrink-0">
               <button onclick="quickAdd(event,'${c.id}')" class="w-7 h-7 rounded-full text-sm font-bold" style="color:var(--accent)">＋</button>
-              ${editMode ? `<button onclick="delCat(event,'${c.id}')" class="w-7 h-7 rounded-full text-xs font-bold" style="background:#FCE4EC;color:#AD1457">×</button>` : `<span class="chev text-xs px-1" style="color:var(--muted)">▼</span>`}
+              ${editMode ? `<button onclick="delCat(event,'${c.id}')" class="w-7 h-7 rounded-full text-xs font-bold" style="background:#FDECEF;color:#A84452">×</button>` : `<span class="chev text-xs px-1" style="color:var(--muted)">▼</span>`}
             </div>
           </div>
-          ${isOpen ? `<div class="divide-y" style="border-color:var(--soft)">${filt.length ? filt.map(i => `
+          ${isOpen ? `<div class="divide-y divide-dashed" style="border-color:var(--border)">${filt.length ? filt.map(i => `
             <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 ${i.checked?'checked':''}">
               <div onclick="toggleChk('${i.id}')" class="flex-1 min-w-0 flex items-start gap-2.5 cursor-pointer">
-                <div class="box w-5 h-5 rounded-md flex items-center justify-center text-white text-xs font-bold shrink-0 mt-0.5">${i.checked?'✓':''}</div>
+                <div class="box w-5 h-5 flex items-center justify-center text-white text-xs font-bold shrink-0 mt-0.5">${i.checked?'✓':''}</div>
                 <div class="flex-1 min-w-0 flex flex-wrap items-center gap-1.5">
                   <span class="lbl text-[14px] break-words">${esc(i.text)}</span>
                   ${i.tag ? `<span class="tag ${tagCls(i.tag)}">${esc(i.tag)}</span>` : ''}
                 </div>
               </div>
-              ${editMode ? `<button onclick="delItem('${i.id}')" class="w-7 h-7 rounded-full text-xs font-bold shrink-0" style="background:#FCE4EC;color:#AD1457">×</button>` : ''}
+              ${editMode ? `<button onclick="delItem('${i.id}')" class="w-7 h-7 rounded-full text-xs font-bold shrink-0" style="background:#FDECEF;color:#A84452">×</button>` : ''}
             </div>`).join('') : `<div class="py-5 text-center text-xs" style="color:var(--muted)">尚無項目，點「＋」可新增</div>`}</div>` : ''}
         </section>`;
       });
-      if (!shown && (unpackedOnly || q)) html = `<div class="card p-8 text-center text-xs" style="color:var(--sub)">${unpackedOnly&&!q?'這區已全部打包完成！':'找不到符合的物品'}</div>`;
+      if (!shown && (unpackedOnly || q)) html = `<div class="sketch-card p-8 text-center text-xs" style="color:var(--sub)">${unpackedOnly&&!q?'這區已全部打包完成！':'找不到符合的物品'}</div>`;
       document.getElementById('list-wrap').innerHTML = html;
     }
 
@@ -444,7 +528,7 @@
     function closeModal() { modalAct = null; const m = document.getElementById('modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
     document.getElementById('m-ok').onclick = () => {
       if (modalAct === 'reset') db.items[person].forEach(i => i.checked = false);
-      else if (modalAct === 'restore') { db.cats[person] = structuredClone(DEF_CATS[person]); db.items[person] = structuredClone(DEF_ITEMS[person]); expanded[person] = {}; catFilter = 'all'; fillCats(); }
+      else if (modalAct === 'restore') { db.cats[person] = JSON.parse(JSON.stringify(DEF_CATS[person])); db.items[person] = JSON.parse(JSON.stringify(DEF_ITEMS[person])); expanded[person] = {}; catFilter = 'all'; fillCats(); }
       save(); render(); closeModal();
     };
     document.getElementById('inp-item').onkeypress = e => { if (e.key === 'Enter') addItem(); };
@@ -453,15 +537,3 @@
   </script>
 </body>
 </html>
-```[cite: 17]
-
-### 上傳與驗證方式
-
-1. 將 `行李.png` 檔案上傳至與 `index.html` 相同的 GitHub 儲存庫路徑（例如 `chenyahen/CheckList/行李.png`），並更新 `index.html` 後等待約 1 分鐘讓 GitHub Pages 完成部署[cite: 17]。
-2. 在手機瀏覽器直接開啟 `https://<您的帳號>.github.io/CheckList/行李.png` 確認圖片能正常顯示，接著開啟清單頁面並按「加入主畫面」，驗證主畫面圖示是否顯示該行李箱圖片[cite: 17]。
-
-<ElicitationsGroup message="如果圖示或精簡版使用上有需要調整：">
-  <Elicitation label="圖片放不同資料夾" query="如果我把 行李.png 放在子資料夾裡，index.html 的路徑要怎麼改？"/>
-  <Elicitation label="主畫面圖示沒更新" query="我把 行李.png 上傳後，手機主畫面還是顯示舊圖示或空白怎麼辦？"/>
-  <Elicitation label="再精簡一次" query="這個版本還可以再精簡嗎？我想保留哪些功能？"/>
-</ElicitationsGroup>
