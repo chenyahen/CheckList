@@ -60,7 +60,6 @@
             font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
             background-color: var(--bg-main);
             color: var(--text-main);
-            /* 預留足夠底部空間給加高後的導覽列 */
             padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px));
             transition: background-color 0.25s ease;
             overflow-x: hidden;
@@ -194,7 +193,7 @@
 
                 <!-- 兩人合計進度條 -->
                 <div class="text-right shrink-0 w-28">
-                    <div id="grand-progress-text" class="text-[11px] font-bold mb-1" style="color: var(--text-sub);">合計 0/124 (0%)</div>
+                    <div id="grand-progress-text" class="text-[11px] font-bold mb-1" style="color: var(--text-sub);">合計 0/133 (0%)</div>
                     <div class="w-full h-1.5 rounded-full overflow-hidden theme-soft border theme-border">
                         <div id="grand-progress-bar" class="h-full rounded-full transition-all duration-300" style="width: 0%; background-color: var(--accent);"></div>
                     </div>
@@ -209,7 +208,7 @@
                 </button>
                 <button id="tab-ayigu" onclick="switchPerson('ayigu')" class="flex items-center justify-between px-3 py-1.5 rounded-xl text-[13px] font-bold transition-all" style="color: var(--text-sub);">
                     <span>👶🏻 啊依咕の清單</span>
-                    <span id="badge-ayigu" class="text-[11px] px-2 py-0.5 rounded-full theme-card" style="color: var(--text-sub);">0/33</span>
+                    <span id="badge-ayigu" class="text-[11px] px-2 py-0.5 rounded-full theme-card" style="color: var(--text-sub);">0/42</span>
                 </button>
             </div>
 
@@ -274,6 +273,7 @@
                     <div class="flex items-center gap-1.5">
                         <select id="new-cat-emoji" aria-label="選擇圖示" class="w-16 h-8 px-1.5 rounded-xl text-sm theme-soft border theme-border outline-none text-center shrink-0">
                             <option value="📦">📦</option>
+                            <option value="💤">💤</option>
                             <option value="🧸">🧸</option>
                             <option value="🎒">🎒</option>
                             <option value="📄">📄</option>
@@ -357,7 +357,7 @@
     </div>
 
     <script>
-        const STORAGE_KEY = 'dual_packing_checklist_sage_yellow_v2';
+        const STORAGE_KEY = 'dual_packing_checklist_sage_yellow_v3';
 
         // 預設大項結構
         const DEFAULT_CATEGORIES = {
@@ -373,7 +373,8 @@
                 { id: 'eat', name: '吃吃', emoji: '🍼', fullTitle: '吃吃' },
                 { id: 'wear', name: '穿穿', emoji: '👕', fullTitle: '穿穿' },
                 { id: 'bag', name: '隨身包包', emoji: '🎒', fullTitle: '隨身包包' },
-                { id: 'med', name: '藥藥', emoji: '🌡️', fullTitle: '藥藥' }
+                { id: 'med', name: '藥藥', emoji: '🌡️', fullTitle: '藥藥' },
+                { id: 'sleep_ayigu', name: '睡覺', emoji: '💤', fullTitle: '睡覺' }
             ]
         };
 
@@ -523,32 +524,42 @@
                 // 🌡️ 藥藥 (3 項)
                 { id: 'a_31', cat: 'med', text: '退燒藥', tag: '液體限制', checked: false },
                 { id: 'a_32', cat: 'med', text: '喂藥器', checked: false },
-                { id: 'a_33', cat: 'med', text: '溫度計', checked: false }
+                { id: 'a_33', cat: 'med', text: '溫度計', checked: false },
+
+                // 💤 睡覺 (9 項)
+                { id: 'a_34', cat: 'sleep_ayigu', text: '被被', checked: false },
+                { id: 'a_35', cat: 'sleep_ayigu', text: '蓋蓋', checked: false },
+                { id: 'a_36', cat: 'sleep_ayigu', text: '小兔子2隻', checked: false },
+                { id: 'a_37', cat: 'sleep_ayigu', text: '防踢被', checked: false },
+                { id: 'a_38', cat: 'sleep_ayigu', text: '睡衣', checked: false },
+                { id: 'a_39', cat: 'sleep_ayigu', text: '睡覺用尿布', checked: false },
+                { id: 'a_40', cat: 'sleep_ayigu', text: '牙刷', checked: false },
+                { id: 'a_41', cat: 'sleep_ayigu', text: '牙膏', tag: '液體限制', checked: false },
+                { id: 'a_42', cat: 'sleep_ayigu', text: '口腔噴霧', tag: '液體限制', checked: false }
             ]
         };
 
-        // 應用狀態（包含動態自訂大項與 items）
+        // 應用狀態
         let state = {
             categories: { xuan: [], ayigu: [] },
             items: { xuan: [], ayigu: [] }
         };
         let activePerson = 'xuan';
         let activeCat = 'all';
-        // 紀錄目前已展開的大項 ID（預設全部縮起來）
         let expandedCats = { xuan: {}, ayigu: {} };
         let onlyUnpacked = false;
         let isEditMode = false;
         let isAddOpen = false;
-        let addMode = 'item'; // 'item' | 'category'
+        let addMode = 'item';
         let searchQuery = '';
         let lastDeleted = null;
         let undoTimer = null;
         let pendingModalAction = null;
 
-        // 讀取本機儲存資料
+        // 讀取本機儲存資料（並相容舊版資料自動合併）
         function loadState() {
             try {
-                const raw = localStorage.getItem(STORAGE_KEY);
+                const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('dual_packing_checklist_sage_yellow_v2');
                 if (raw) {
                     const parsed = JSON.parse(raw);
                     state.categories = parsed.categories && Array.isArray(parsed.categories.xuan)
@@ -557,6 +568,14 @@
                     state.items = parsed.items && Array.isArray(parsed.items.xuan)
                         ? parsed.items
                         : JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+
+                    // 若為舊版升級，自動補上新增的「睡覺」大項與預設物品
+                    if (!state.categories.ayigu.some(c => c.id === 'sleep_ayigu')) {
+                        state.categories.ayigu.push({ id: 'sleep_ayigu', name: '睡覺', emoji: '💤', fullTitle: '睡覺' });
+                        const sleepDefaults = DEFAULT_ITEMS.ayigu.filter(i => i.cat === 'sleep_ayigu');
+                        state.items.ayigu.push(...JSON.parse(JSON.stringify(sleepDefaults)));
+                    }
+                    saveState();
                 } else {
                     state = {
                         categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),
@@ -742,7 +761,6 @@
             };
 
             state.categories[activePerson].push(newCat);
-            // 新建立的大項自動展開，方便立刻加入物品
             expandedCats[activePerson][newCatId] = true;
             saveState();
 
@@ -806,7 +824,6 @@
             }
 
             state.items[activePerson].push(newItem);
-            // 新增物品時自動展開該大項讓使用者看到結果
             expandedCats[activePerson][cat] = true;
             saveState();
 
@@ -937,7 +954,7 @@
             handleSearch('');
         }
 
-        // 底部膠囊切換分類（點選單一分類時自動展開該大項）
+        // 底部膠囊切換分類
         function selectCategory(catId) {
             activeCat = catId;
             if (catId !== 'all') {
@@ -1061,7 +1078,6 @@
                     return;
                 }
 
-                // 若正在搜尋或篩選未打包，自動展開有符合項目的大項
                 const isExpanded = Boolean(expandedCats[activePerson][cat.id] || searchQuery || onlyUnpacked);
 
                 html += `
