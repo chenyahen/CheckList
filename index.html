@@ -1,1356 +1,467 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>行李確認清單</title>
-    <!-- 加入主畫面標題與全螢幕模式設定 -->
-    <meta name="apple-mobile-web-app-title" content="行李確認清單">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="theme-color" content="#FFF8E7">
-
-    <!-- 瀏覽器分頁預設行李圖示（SVG） -->
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23D81B60'/%3E%3Cstop offset='52%25' stop-color='%23F4511E'/%3E%3Cstop offset='100%25' stop-color='%23FFB300'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23bg)'/%3E%3Crect x='10' y='10' width='160' height='160' rx='32' fill='none' stroke='%23FFE082' stroke-width='3' opacity='0.75'/%3E%3Ctext x='90' y='118' font-size='92' text-anchor='middle'%3E%F0%9F%A7%B3%3C/text%3E%3Ctext x='138' y='52' font-size='28' text-anchor='middle'%3E%E2%9C%A8%3C/text%3E%3C/svg%3E">
-    <!-- iOS / Android 加入主畫面專用 PNG 圖示（由下方腳本自動繪製高解析行李箱圖案） -->
-    <link id="apple-touch-icon" rel="apple-touch-icon" sizes="180x180" href="">
-    <link id="shortcut-icon" rel="icon" type="image/png" sizes="180x180" href="">
-
-    <script>
-        // 在頁面解析當下立刻用 Canvas 繪製 180x180 高畫質 PNG 行李箱圖示，確保 iOS 加入主畫面能正確讀取
-        (function generateLuggageAppIcon() {
-            try {
-                const size = 180;
-                const canvas = document.createElement('canvas');
-                canvas.width = size;
-                canvas.height = size;
-                const ctx = canvas.getContext('2d');
-                if (!ctx) return;
-
-                // 1. 魔法滿屋鮮豔漸層底色（洋紅紫 → 珊瑚橘 → 陽光金黃）
-                const grad = ctx.createLinearGradient(0, 0, size, size);
-                grad.addColorStop(0, '#D81B60');
-                grad.addColorStop(0.52, '#F4511E');
-                grad.addColorStop(1, '#FFB300');
-                ctx.fillStyle = grad;
-                ctx.fillRect(0, 0, size, size);
-
-                // 2. 內圈金色微光邊框
-                ctx.strokeStyle = 'rgba(255, 224, 130, 0.85)';
-                ctx.lineWidth = 4;
-                if (ctx.roundRect) {
-                    ctx.beginPath();
-                    ctx.roundRect(12, 12, size - 24, size - 24, 28);
-                    ctx.stroke();
-                } else {
-                    ctx.strokeRect(14, 14, size - 28, size - 28);
-                }
-
-                // 3. 中央繪製大行李箱圖案（使用系統原生 Emoji 搭配陰影）
-                ctx.save();
-                ctx.shadowColor = 'rgba(42, 22, 36, 0.28)';
-                ctx.shadowBlur = 10;
-                ctx.shadowOffsetY = 4;
-                ctx.font = '96px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
-                ctx.fillText('🧳', size / 2, size / 2 + 6);
-                ctx.restore();
-
-                // 4. 右上角點綴魔法星光
-                ctx.font = '28px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
-                ctx.fillText('✨', size - 38, 42);
-
-                const pngDataUrl = canvas.toDataURL('image/png');
-                const appleIcon = document.getElementById('apple-touch-icon');
-                const shortcutIcon = document.getElementById('shortcut-icon');
-                if (appleIcon) appleIcon.href = pngDataUrl;
-                if (shortcutIcon) shortcutIcon.href = pngDataUrl;
-            } catch (e) {
-                console.warn('產生主畫面圖示失敗', e);
-            }
-        })();
-    </script>
-
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
-    <style>
-        /* 《魔法滿屋》Encanto 鮮豔主題色彩：預設【🌺 璇璇】洋紅紫 × 陽光金黃 × 暖米底 */
-        :root {
-            --bg-main: #FFF8E7;
-            --bg-header: rgba(255, 248, 231, 0.95);
-            --bg-card: #FFFFFF;
-            --bg-soft: #FFF0F6;
-            --text-main: #2A1624;
-            --text-sub: #5E3A52;
-            --text-muted: #9A788E;
-            --accent: #D81B60;
-            --accent-dark: #AD1457;
-            --accent-secondary: #1E88E5;
-            --accent-light: #FCE4EC;
-            --accent-border: #F48FB1;
-            --gold: #FFB300;
-            --gold-bright: #FFD54F;
-            --gold-soft: #FFF4CC;
-            --gold-text: #4A3200;
-            --emerald: #00897B;
-            --coral: #F4511E;
-            --magic-grad: linear-gradient(135deg, #D81B60 0%, #F4511E 52%, #FFB300 100%);
-            --rainbow-grad: linear-gradient(90deg, #D81B60 0%, #F4511E 28%, #FFB300 56%, #00897B 80%, #1E88E5 100%);
-            --border-color: #F6C6D8;
-            --shadow-card: 0 6px 18px rgba(216, 27, 96, 0.08), 0 0 0 1px rgba(255, 179, 0, 0.22);
-            --shadow-nav: 0 -6px 22px rgba(42, 22, 36, 0.12);
-        }
-
-        /* 切換為【🌿 啊依咕の清單】翡翠綠 × 寶石藍 × 陽光金黃 */
-        body.theme-ayigu {
-            --bg-main: #F4FBF8;
-            --bg-header: rgba(244, 251, 248, 0.95);
-            --bg-card: #FFFFFF;
-            --bg-soft: #E6F5F1;
-            --text-main: #132A28;
-            --text-sub: #2F5854;
-            --text-muted: #6C8F8B;
-            --accent: #00897B;
-            --accent-dark: #00695C;
-            --accent-secondary: #1E88E5;
-            --accent-light: #E0F2F1;
-            --accent-border: #80CBC4;
-            --gold: #FFB300;
-            --gold-bright: #FFE082;
-            --gold-soft: #FFF6D6;
-            --gold-text: #4A3200;
-            --magic-grad: linear-gradient(135deg, #00897B 0%, #1E88E5 55%, #FFB300 100%);
-            --border-color: #B2DFDB;
-            --shadow-card: 0 6px 18px rgba(0, 137, 123, 0.09), 0 0 0 1px rgba(255, 179, 0, 0.25);
-            --shadow-nav: 0 -6px 22px rgba(19, 42, 40, 0.12);
-        }
-
-        * {
-            box-sizing: border-box;
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        body {
-            font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
-            background-color: var(--bg-main);
-            color: var(--text-main);
-            padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px));
-            transition: background-color 0.3s ease, color 0.3s ease;
-            overflow-x: hidden;
-            position: relative;
-        }
-
-        /* 魔法屋背景光暈與蝴蝶花紋裝飾 */
-        body::before {
-            content: "🦋  🌺  ✨  🌼  🦋";
-            position: fixed;
-            top: 72px;
-            left: 0;
-            right: 0;
-            text-align: center;
-            font-size: 13px;
-            letter-spacing: 14px;
-            opacity: 0.18;
-            pointer-events: none;
-            z-index: 0;
-            white-space: nowrap;
-        }
-
-        .font-magic {
-            font-family: 'Fredoka', 'Noto Sans TC', sans-serif;
-        }
-
-        .glass-header {
-            background: var(--bg-header);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border-bottom: 2px solid var(--accent-border);
-            box-shadow: 0 4px 16px rgba(255, 179, 0, 0.14);
-            position: sticky;
-            top: 0;
-            z-index: 40;
-        }
-
-        /* 哥倫比亞民俗編織飾帶與金色微光卡片 */
-        .magic-card {
-            background-color: var(--bg-card);
-            border: 1.5px solid var(--border-color);
-            box-shadow: var(--shadow-card);
-            position: relative;
-        }
-
-        .magic-card::before {
-            content: "";
-            display: block;
-            height: 4px;
-            width: 100%;
-            background: repeating-linear-gradient(
-                90deg,
-                #D81B60 0px, #D81B60 12px,
-                #FFB300 12px, #FFB300 24px,
-                #00897B 24px, #00897B 36px,
-                #1E88E5 36px, #1E88E5 48px
-            );
-            opacity: 0.85;
-        }
-
-        .theme-soft {
-            background-color: var(--bg-soft);
-        }
-
-        .theme-border {
-            border-color: var(--border-color);
-        }
-
-        .theme-accent-light {
-            background-color: var(--accent-light);
-            color: var(--accent-dark);
-            border-color: var(--accent-border);
-        }
-
-        .theme-gold-pill {
-            background: linear-gradient(135deg, #FFF4CC 0%, #FFE082 100%);
-            color: var(--gold-text);
-            border: 1px solid rgba(255, 179, 0, 0.45);
-        }
-
-        .magic-glow-badge {
-            background: linear-gradient(135deg, #FFB300 0%, #FF8F00 100%);
-            color: #FFFFFF;
-            box-shadow: 0 0 10px rgba(255, 179, 0, 0.55);
-        }
-
-        /* 奇蹟房門色彩輪替 */
-        .door-bar-0 { border-left: 5px solid #D81B60; }
-        .door-bar-1 { border-left: 5px solid #1E88E5; }
-        .door-bar-2 { border-left: 5px solid #00897B; }
-        .door-bar-3 { border-left: 5px solid #F4511E; }
-        .door-bar-4 { border-left: 5px solid #8E24AA; }
-        .door-bar-5 { border-left: 5px solid #FFB300; }
-
-        /* 隱藏橫向捲軸並隔離觸控滑動，避免連帶滑動主畫面 */
-        .bottom-scroll-track {
-            overflow-x: auto;
-            overflow-y: hidden;
-            -webkit-overflow-scrolling: touch;
-            touch-action: pan-x;
-            overscroll-behavior-x: contain;
-            overscroll-behavior-y: none;
-            scrollbar-width: none;
-            -ms-overflow-style: none;
-        }
-        .bottom-scroll-track::-webkit-scrollbar {
-            display: none;
-        }
-
-        /* 飛航安檢小徽章（鮮豔民俗系） */
-        .badge-checked {
-            background-color: #FFF3E0;
-            color: #E65100;
-            border: 1px solid #FFB74D;
-        }
-        .badge-carryon {
-            background-color: #E3F2FD;
-            color: #0D47A1;
-            border: 1px solid #64B5F6;
-        }
-        .badge-danger {
-            background-color: #FCE4EC;
-            color: #AD1457;
-            border: 1px solid #F48FB1;
-        }
-        .badge-liquid {
-            background-color: #E0F2F1;
-            color: #004D40;
-            border: 1px solid #4DB6AC;
-        }
-
-        /* 打勾框與魔法金黃光芒 */
-        .check-box {
-            border: 2px solid var(--accent);
-            background-color: #FFFFFF;
-            transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-        .item-checked .check-box {
-            background: linear-gradient(135deg, #FFB300 0%, #FF8F00 100%);
-            border-color: #FFB300;
-            box-shadow: 0 0 10px rgba(255, 179, 0, 0.7), 0 0 4px rgba(255, 213, 79, 0.9);
-            transform: scale(1.05);
-        }
-        .item-checked .item-label {
-            text-decoration: line-through;
-            color: var(--text-muted);
-        }
-        .item-checked {
-            opacity: 0.68;
-            background-color: rgba(255, 244, 204, 0.28);
-        }
-
-        /* 大項展開箭頭旋轉 */
-        .chevron-icon {
-            transition: transform 0.22s ease;
-        }
-        .chevron-open {
-            transform: rotate(180deg);
-        }
-
-        /* 底部導覽列：加高、明確邊界與安全距離 */
-        .bottom-bar {
-            background: var(--bg-card);
-            border-top: 2px solid var(--accent-border);
-            box-shadow: var(--shadow-nav);
-            padding-top: 10px;
-            padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
-            touch-action: none;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>行李確認清單</title>
+  <meta name="apple-mobile-web-app-title" content="行李確認清單">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#FFF8E7">
+  <link rel="icon" type="image/png" href="./行李.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./行李.png">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #FFF8E7; --card: #FFFFFF; --soft: #FFF0F6;
+      --ink: #2A1624; --sub: #5E3A52; --muted: #9A788E;
+      --accent: #D81B60; --accent2: #F4511E; --gold: #FFB300;
+      --gold-soft: #FFF4CC; --gold-ink: #4A3200; --border: #F6C6D8;
+      --grad: linear-gradient(135deg, #D81B60 0%, #F4511E 55%, #FFB300 100%);
+      --bar: linear-gradient(90deg, #D81B60, #F4511E, #FFB300, #00897B, #1E88E5);
+    }
+    body.ayigu {
+      --bg: #F4FBF8; --soft: #E6F5F1; --ink: #132A28; --sub: #2F5854; --muted: #6C8F8B;
+      --accent: #00897B; --accent2: #1E88E5; --border: #B2DFDB;
+      --grad: linear-gradient(135deg, #00897B 0%, #1E88E5 55%, #FFB300 100%);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; font-family: 'Noto Sans TC', sans-serif;
+      background: var(--bg); color: var(--ink);
+      padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px));
+      overflow-x: hidden;
+    }
+    header {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(255,255,255,0.92); backdrop-filter: blur(10px);
+      border-bottom: 2px solid var(--border);
+    }
+    body.ayigu header { background: rgba(244,251,248,0.94); }
+    .card {
+      background: var(--card); border: 1.5px solid var(--border);
+      border-radius: 16px; overflow: hidden;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.05);
+    }
+    .card::before {
+      content: ""; display: block; height: 4px;
+      background: repeating-linear-gradient(90deg,#D81B60 0 12px,#FFB300 12px 24px,#00897B 24px 36px,#1E88E5 36px 48px);
+    }
+    .gold-pill { background: var(--gold-soft); color: var(--gold-ink); border: 1px solid rgba(255,179,0,0.45); }
+    .done-glow { background: linear-gradient(135deg,#FFB300,#FF8F00); color: #fff; box-shadow: 0 0 10px rgba(255,179,0,0.6); }
+    .checked .box { background: linear-gradient(135deg,#FFB300,#FF8F00); border-color: #FFB300; box-shadow: 0 0 10px rgba(255,179,0,0.7); }
+    .checked .lbl { text-decoration: line-through; color: var(--muted); }
+    .checked { opacity: 0.65; background: rgba(255,244,204,0.25); }
+    .chev { transition: transform 0.2s; }
+    .open .chev { transform: rotate(180deg); }
+    .nav-wrap {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+      background: var(--card); border-top: 2px solid var(--border);
+      padding: 10px 0 calc(14px + env(safe-area-inset-bottom, 0px));
+      touch-action: none;
+    }
+    .nav-scroll {
+      display: flex; gap: 8px; overflow-x: auto; padding: 0 12px;
+      touch-action: pan-x; overscroll-behavior: contain; scrollbar-width: none;
+    }
+    .nav-scroll::-webkit-scrollbar { display: none; }
+    .tag { font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 6px; }
+    .t-chk { background:#FFF3E0; color:#E65100; border:1px solid #FFB74D; }
+    .t-bag { background:#E3F2FD; color:#0D47A1; border:1px solid #64B5F6; }
+    .t-pwr { background:#FCE4EC; color:#AD1457; border:1px solid #F48FB1; }
+    .t-liq { background:#E0F2F1; color:#004D40; border:1px solid #4DB6AC; }
+  </style>
 </head>
 <body>
-
-    <!-- 頂部固定導覽區 -->
-    <header class="glass-header pt-3 pb-2.5">
-        <div class="max-w-lg mx-auto px-3.5 relative z-10">
-            
-            <!-- 標題與兩人合計總進度 -->
-            <div class="flex items-center justify-between gap-2 mb-2.5">
-                <div class="flex items-center gap-2 min-w-0">
-                    <div id="header-icon" class="w-9 h-9 rounded-2xl flex items-center justify-center text-lg text-white shrink-0" style="background: var(--magic-grad); box-shadow: 0 0 12px rgba(255, 179, 0, 0.45);">🧳</div>
-                    <div class="min-w-0">
-                        <h1 class="font-magic text-[15px] font-bold leading-tight truncate" style="color: var(--text-main);">行李確認清單</h1>
-                        <p class="text-[11px] truncate" style="color: var(--text-sub);">進度自動儲存</p>
-                    </div>
-                </div>
-
-                <!-- 兩人合計魔法漸層進度條 -->
-                <div class="text-right shrink-0 w-28">
-                    <div id="grand-progress-text" class="text-[11px] font-bold mb-1" style="color: var(--text-main);">合計 0/141 (0%)</div>
-                    <div class="w-full h-2 rounded-full overflow-hidden theme-soft border theme-border p-0.5">
-                        <div id="grand-progress-bar" class="h-full rounded-full transition-all duration-300" style="width: 0%; background: var(--rainbow-grad); box-shadow: 0 0 8px rgba(255, 179, 0, 0.55);"></div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 雙人員獨立分頁切換按鈕 -->
-            <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl theme-soft border theme-border mb-2">
-                <button id="tab-xuan" onclick="switchPerson('xuan')" class="flex items-center justify-between px-3 py-1.5 rounded-xl text-[13px] font-bold transition-all shadow-sm" style="background: linear-gradient(135deg, #D81B60 0%, #F4511E 100%); color: #FFFFFF; box-shadow: 0 0 10px rgba(216, 27, 96, 0.35);">
-                    <span>🌺 璇璇</span>
-                    <span id="badge-xuan" class="text-[11px] px-2 py-0.5 rounded-full bg-white/25 text-white">0/90</span>
-                </button>
-                <button id="tab-ayigu" onclick="switchPerson('ayigu')" class="flex items-center justify-between px-3 py-1.5 rounded-xl text-[13px] font-bold transition-all" style="color: var(--text-sub);">
-                    <span>🌿 啊依咕の清單</span>
-                    <span id="badge-ayigu" class="text-[11px] px-2 py-0.5 rounded-full theme-card" style="color: var(--text-sub);">0/51</span>
-                </button>
-            </div>
-
-            <!-- 緊湊工具列：搜尋 + 未打包 + ＋新增 + 編輯 -->
-            <div class="flex items-center gap-1.5">
-                <div class="relative flex-1 min-w-0">
-                    <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs pointer-events-none" style="color: var(--text-muted);">🔍</span>
-                    <input type="text" id="search-input" oninput="handleSearch(this.value)" placeholder="搜尋物品..." class="w-full h-8 pl-7 pr-6 rounded-xl text-xs bg-white border theme-border outline-none" style="color: var(--text-main);">
-                    <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-xs" style="color: var(--text-muted);">✕</button>
-                </div>
-
-                <button id="unpacked-btn" onclick="toggleUnpacked()" class="h-8 px-2.5 rounded-xl text-[11px] font-bold bg-white border theme-border whitespace-nowrap transition-all shrink-0" style="color: var(--text-main);">
-                    未打包
-                </button>
-
-                <button id="toggle-add-btn" onclick="toggleAddDrawer()" class="h-8 px-2.5 rounded-xl text-[11px] font-bold theme-gold-pill whitespace-nowrap transition-all shrink-0">
-                    ＋ 新增
-                </button>
-
-                <button id="edit-mode-btn" onclick="toggleEditMode()" class="h-8 px-2 rounded-xl text-[11px] font-bold whitespace-nowrap transition-all shrink-0" style="color: var(--text-main);">
-                    編輯
-                </button>
-            </div>
-
-            <!-- 可收合的輕量新增面板（支援切換「新增物品」與「新增大項」） -->
-            <div id="add-drawer" class="hidden mt-2 rounded-2xl magic-card overflow-hidden">
-                <div class="p-2.5">
-                    <div class="flex items-center justify-between mb-2 pb-1.5 border-b theme-border">
-                        <div class="flex items-center gap-1.5">
-                            <button id="add-mode-item-btn" onclick="setAddMode('item')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all" style="background: var(--magic-grad); color: #FFFFFF;">
-                                新增物品
-                            </button>
-                            <button id="add-mode-cat-btn" onclick="setAddMode('category')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all theme-gold-pill">
-                                新增大項
-                            </button>
-                        </div>
-                        <button onclick="toggleAddDrawer(false)" class="px-1.5 py-0.5 rounded-lg text-xs" style="color: var(--text-muted);" title="收起">✕</button>
-                    </div>
-
-                    <!-- 1. 新增物品表單 -->
-                    <div id="add-item-panel">
-                        <div class="flex items-center gap-1.5 mb-1.5">
-                            <select id="add-cat-select" aria-label="選擇大項" class="flex-1 h-8 px-2 rounded-xl text-xs theme-soft border theme-border outline-none" style="color: var(--text-main);"></select>
-                            <select id="add-tag-select" aria-label="提醒標籤" class="w-28 h-8 px-2 rounded-xl text-xs theme-soft border theme-border outline-none shrink-0" style="color: var(--text-main);">
-                                <option value="">無標籤</option>
-                                <option value="須託運">✈️ 須託運</option>
-                                <option value="須隨身手提">🎒 須隨身手提</option>
-                                <option value="限帶2個/禁用充">⚠️ 限帶2個/禁用充</option>
-                                <option value="液體限制">💧 液體限制</option>
-                            </select>
-                        </div>
-                        <div class="flex items-center gap-1.5">
-                            <input type="text" id="add-name-input" placeholder="輸入新物品名稱..." class="flex-1 min-w-0 h-8 px-2.5 rounded-xl text-xs theme-soft border theme-border outline-none" style="color: var(--text-main);">
-                            <button onclick="addNewItem()" class="h-8 px-3.5 rounded-xl text-xs font-bold text-white shadow-sm whitespace-nowrap shrink-0" style="background: var(--magic-grad);">
-                                加入
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- 2. 新增自訂大項（分類）表單 -->
-                    <div id="add-cat-panel" class="hidden">
-                        <div class="flex items-center gap-1.5">
-                            <select id="new-cat-emoji" aria-label="選擇圖示" class="w-16 h-8 px-1.5 rounded-xl text-sm theme-soft border theme-border outline-none text-center shrink-0">
-                                <option value="🦋">🦋</option>
-                                <option value="🌺">🌺</option>
-                                <option value="✨">✨</option>
-                                <option value="💤">💤</option>
-                                <option value="🧸">🧸</option>
-                                <option value="🎒">🎒</option>
-                                <option value="📄">📄</option>
-                                <option value="🍱">🍱</option>
-                                <option value="📷">📷</option>
-                                <option value="🎁">🎁</option>
-                                <option value="🧼">🧼</option>
-                                <option value="👟">👟</option>
-                            </select>
-                            <input type="text" id="new-cat-name" placeholder="輸入新大項名稱（如：證件、伴手禮）" class="flex-1 min-w-0 h-8 px-2.5 rounded-xl text-xs theme-soft border theme-border outline-none" style="color: var(--text-main);">
-                            <button onclick="addNewCategory()" class="h-8 px-3.5 rounded-xl text-xs font-bold shadow-sm whitespace-nowrap shrink-0 theme-gold-pill">
-                                建立大項
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
+  <header class="py-2.5">
+    <div class="max-w-lg mx-auto px-3.5">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <img src="./行李.png" alt="行李圖示" class="w-8 h-8 rounded-xl object-cover border shrink-0" style="border-color:var(--gold)">
+          <div class="min-w-0">
+            <h1 class="text-[15px] font-bold truncate">行李確認清單</h1>
+            <p class="text-[11px] truncate" style="color:var(--sub)">進度自動儲存</p>
+          </div>
         </div>
-    </header>
-
-    <!-- 主內容區：分類清單卡片 -->
-    <main class="max-w-lg mx-auto px-3.5 pt-3 relative z-10">
-        
-        <!-- 當前人員進度與一鍵全部展開/收合控制列 -->
-        <div class="flex items-center justify-between text-[11px] font-bold mb-2.5 px-1" style="color: var(--text-main);">
-            <span id="person-progress-stat">🌺 璇璇：已完成 0 / 90 項 (0%)</span>
-            <button id="expand-all-btn" onclick="toggleExpandAll()" class="px-2.5 py-1 rounded-xl theme-gold-pill text-[11px] font-bold">
-                展開全部大項
-            </button>
+        <div class="text-right w-28 shrink-0">
+          <div id="grand-txt" class="text-[11px] font-bold mb-1">合計 0/141 (0%)</div>
+          <div class="h-2 rounded-full overflow-hidden p-0.5 border" style="background:var(--soft);border-color:var(--border)">
+            <div id="grand-bar" class="h-full rounded-full transition-all" style="width:0%;background:var(--bar)"></div>
+          </div>
         </div>
+      </div>
 
-        <!-- 全部完成慶祝橫幅 -->
-        <div id="all-done-banner" class="hidden mb-3 p-3 rounded-2xl text-center text-xs font-bold magic-glow-badge"></div>
-
-        <!-- 分類卡片列表 -->
-        <div id="categories-container" class="space-y-3"></div>
-
-        <!-- 頁面最下方低調輔助文字按鈕 -->
-        <div class="mt-6 mb-2 flex items-center justify-center gap-4 text-[11px]" style="color: var(--text-muted);">
-            <button onclick="openConfirmModal('resetChecks')" class="py-1.5 px-2.5 rounded-lg hover:underline">
-                🔄 重置本頁勾選
-            </button>
-            <span>•</span>
-            <button onclick="openConfirmModal('restoreDefaults')" class="py-1.5 px-2.5 rounded-lg hover:underline">
-                📋 恢復預設項目
-            </button>
-        </div>
-
-    </main>
-
-    <!-- 底部固定懸浮分類快速切換列（加高設計、獨立水平滑動區） -->
-    <nav class="bottom-bar fixed bottom-0 left-0 right-0 z-40">
-        <div class="max-w-lg mx-auto px-3">
-            <div id="bottom-nav-scroll" class="bottom-scroll-track flex items-center gap-2 py-1"></div>
-        </div>
-    </nav>
-
-    <!-- 刪除項目或大項後的 4 秒防誤刪 Toast 提示列 -->
-    <div id="undo-toast" class="fixed left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 px-3.5 py-2 rounded-2xl text-xs text-white shadow-lg transition-all duration-200 opacity-0 pointer-events-none translate-y-3" style="bottom: calc(86px + env(safe-area-inset-bottom, 0px)); background-color: #2A1624; border: 1px solid #FFB300; max-width: calc(100vw - 28px);">
-        <span id="undo-toast-msg" class="truncate">已刪除項目</span>
-        <button onclick="undoLastDelete()" class="px-2.5 py-1 rounded-lg font-bold text-[11px] shrink-0" style="background-color: #FFB300; color: #2A1624;">
-            復原
+      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl border mb-2" style="background:var(--soft);border-color:var(--border)">
+        <button id="tab-xuan" onclick="switchPerson('xuan')" class="flex items-center justify-between px-3 py-1.5 rounded-xl text-[13px] font-bold text-white" style="background:var(--grad)">
+          <span>🌺 璇璇</span><span id="b-xuan" class="text-[11px] px-2 py-0.5 rounded-full bg-white/25">0/90</span>
         </button>
-    </div>
+        <button id="tab-ayigu" onclick="switchPerson('ayigu')" class="flex items-center justify-between px-3 py-1.5 rounded-xl text-[13px] font-bold" style="color:var(--sub)">
+          <span>🌿 啊依咕の清單</span><span id="b-ayigu" class="text-[11px] px-2 py-0.5 rounded-full bg-white">0/51</span>
+        </button>
+      </div>
 
-    <!-- 二次確認視窗 Modal -->
-    <div id="confirm-modal" class="hidden fixed inset-0 z-50 items-center justify-center p-4" style="background-color: rgba(42, 22, 36, 0.48); backdrop-filter: blur(2px);">
-        <div class="w-full max-w-xs rounded-3xl magic-card overflow-hidden text-center shadow-xl">
-            <div class="p-5">
-                <h3 id="modal-title" class="font-magic text-[15px] font-bold mb-1.5" style="color: var(--text-main);">確認操作</h3>
-                <p id="modal-desc" class="text-xs leading-relaxed mb-4" style="color: var(--text-sub);">確定要執行嗎？</p>
-                <div class="flex gap-2">
-                    <button onclick="closeConfirmModal()" class="flex-1 h-9 rounded-xl text-xs font-bold theme-soft border theme-border" style="color: var(--text-main);">
-                        取消
-                    </button>
-                    <button id="modal-confirm-btn" class="flex-1 h-9 rounded-xl text-xs font-bold text-white" style="background: var(--magic-grad);">
-                        確定
-                    </button>
-                </div>
-            </div>
+      <div class="flex items-center gap-1.5">
+        <div class="relative flex-1 min-w-0">
+          <input id="q-input" oninput="setQuery(this.value)" placeholder="🔍 搜尋物品..." class="w-full h-8 pl-2.5 pr-6 rounded-xl text-xs bg-white border outline-none" style="border-color:var(--border)">
+          <button id="q-clr" onclick="setQuery('')" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-xs" style="color:var(--muted)">✕</button>
         </div>
+        <button id="btn-unpacked" onclick="toggleUnpacked()" class="h-8 px-2.5 rounded-xl text-[11px] font-bold bg-white border shrink-0" style="border-color:var(--border)">未打包</button>
+        <button onclick="toggleDrawer()" class="h-8 px-2.5 rounded-xl text-[11px] font-bold gold-pill shrink-0">＋ 新增</button>
+        <button id="btn-edit" onclick="toggleEdit()" class="h-8 px-2 rounded-xl text-[11px] font-bold shrink-0">編輯</button>
+      </div>
+
+      <div id="drawer" class="hidden mt-2 card">
+        <div class="p-2.5 space-y-2">
+          <div class="flex items-center justify-between border-b pb-1.5" style="border-color:var(--border)">
+            <div class="flex gap-1.5">
+              <button id="m-item" onclick="setAddMode('item')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-white" style="background:var(--grad)">新增物品</button>
+              <button id="m-cat" onclick="setAddMode('cat')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold gold-pill">新增大項</button>
+            </div>
+            <button onclick="toggleDrawer(false)" class="text-xs px-1.5" style="color:var(--muted)">✕</button>
+          </div>
+          <div id="p-item" class="space-y-1.5">
+            <div class="flex gap-1.5">
+              <select id="sel-cat" class="flex-1 h-8 px-2 rounded-xl text-xs border outline-none" style="background:var(--soft);border-color:var(--border)"></select>
+              <select id="sel-tag" class="w-28 h-8 px-2 rounded-xl text-xs border outline-none shrink-0" style="background:var(--soft);border-color:var(--border)">
+                <option value="">無標籤</option>
+                <option value="須託運">✈️ 須託運</option>
+                <option value="須隨身手提">🎒 須隨身手提</option>
+                <option value="限帶2個/禁用充">⚠️ 限帶2個/禁用充</option>
+                <option value="液體限制">💧 液體限制</option>
+              </select>
+            </div>
+            <div class="flex gap-1.5">
+              <input id="inp-item" placeholder="輸入新物品名稱..." class="flex-1 min-w-0 h-8 px-2.5 rounded-xl text-xs border outline-none" style="background:var(--soft);border-color:var(--border)">
+              <button onclick="addItem()" class="h-8 px-3.5 rounded-xl text-xs font-bold text-white shrink-0" style="background:var(--grad)">加入</button>
+            </div>
+          </div>
+          <div id="p-cat" class="hidden flex gap-1.5">
+            <select id="sel-emoji" class="w-14 h-8 px-1 rounded-xl text-sm border text-center shrink-0" style="background:var(--soft);border-color:var(--border)">
+              <option>📦</option><option>💤</option><option>🧸</option><option>🎒</option><option>📄</option><option>🍱</option><option>🎁</option><option>🧼</option>
+            </select>
+            <input id="inp-cat" placeholder="新大項名稱..." class="flex-1 min-w-0 h-8 px-2.5 rounded-xl text-xs border outline-none" style="background:var(--soft);border-color:var(--border)">
+            <button onclick="addCat()" class="h-8 px-3 rounded-xl text-xs font-bold gold-pill shrink-0">建立</button>
+          </div>
+        </div>
+      </div>
     </div>
-
-    <script>
-        const STORAGE_KEY = 'dual_packing_checklist_encanto_v5';
-
-        // 預設大項結構
-        const DEFAULT_CATEGORIES = {
-            xuan: [
-                { id: 'makeup', name: '化妝品', emoji: '💄', fullTitle: '化妝品 & 髮型' },
-                { id: 'skincare', name: '保養品', emoji: '🧴', fullTitle: '保養品 & 盥洗日常' },
-                { id: 'sleep', name: '睡覺用品', emoji: '💤', fullTitle: '睡覺用品' },
-                { id: 'clothes', name: '衣服', emoji: '👗', fullTitle: '衣服 & 配件' },
-                { id: 'health', name: '衛生', emoji: '💊', fullTitle: '衛生 & 保健' },
-                { id: 'tech', name: '3C', emoji: '🔌', fullTitle: '3C & 飛航規定' }
-            ],
-            ayigu: [
-                { id: 'eat', name: '吃吃', emoji: '🍼', fullTitle: '吃吃' },
-                { id: 'wear', name: '穿穿', emoji: '👕', fullTitle: '穿穿' },
-                { id: 'bag', name: '隨身包包', emoji: '🎒', fullTitle: '隨身包包' },
-                { id: 'med', name: '藥藥', emoji: '🌡️', fullTitle: '藥藥' },
-                { id: 'sleep_ayigu', name: '睡覺', emoji: '💤', fullTitle: '睡覺' }
-            ]
-        };
-
-        // 完整預設物品資料
-        const DEFAULT_ITEMS = {
-            xuan: [
-                // 💄 化妝品 & 髮型 (19 項)
-                { id: 'x_1', cat: 'makeup', text: '防曬', checked: false },
-                { id: 'x_2', cat: 'makeup', text: '粉底', checked: false },
-                { id: 'x_3', cat: 'makeup', text: '化妝海綿', checked: false },
-                { id: 'x_4', cat: 'makeup', text: '遮瑕', checked: false },
-                { id: 'x_5', cat: 'makeup', text: '蜜粉', checked: false },
-                { id: 'x_6', cat: 'makeup', text: '蜜粉刷', checked: false },
-                { id: 'x_7', cat: 'makeup', text: '眉筆', checked: false },
-                { id: 'x_8', cat: 'makeup', text: '螺旋刷', checked: false },
-                { id: 'x_9', cat: 'makeup', text: '眼影刷', checked: false },
-                { id: 'x_10', cat: 'makeup', text: '眼線刷', checked: false },
-                { id: 'x_11', cat: 'makeup', text: '眼影盤', checked: false },
-                { id: 'x_12', cat: 'makeup', text: '亮片盤', checked: false },
-                { id: 'x_13', cat: 'makeup', text: '口紅', checked: false },
-                { id: 'x_14', cat: 'makeup', text: '香水', tag: '液體限制', checked: false },
-                { id: 'x_15', cat: 'makeup', text: '睫毛夾', checked: false },
-                { id: 'x_16', cat: 'makeup', text: '睫毛膏', checked: false },
-                { id: 'x_17', cat: 'makeup', text: '髮雕', checked: false },
-                { id: 'x_18', cat: 'makeup', text: '電棒捲', checked: false },
-                { id: 'x_19', cat: 'makeup', text: '離子夾', checked: false },
-
-                // 🧴 保養品 & 盥洗日常 (32 項)
-                { id: 'x_20', cat: 'skincare', text: '卸妝油/膏', checked: false },
-                { id: 'x_21', cat: 'skincare', text: '睫毛卸除', checked: false },
-                { id: 'x_22', cat: 'skincare', text: '洗面乳', checked: false },
-                { id: 'x_23', cat: 'skincare', text: '清潔泥膜', checked: false },
-                { id: 'x_24', cat: 'skincare', text: '保濕面膜', checked: false },
-                { id: 'x_25', cat: 'skincare', text: '化妝水', checked: false },
-                { id: 'x_26', cat: 'skincare', text: '化妝棉', checked: false },
-                { id: 'x_27', cat: 'skincare', text: '精華液', checked: false },
-                { id: 'x_28', cat: 'skincare', text: '眼霜', checked: false },
-                { id: 'x_29', cat: 'skincare', text: '面霜', checked: false },
-                { id: 'x_30', cat: 'skincare', text: '梳子', checked: false },
-                { id: 'x_31', cat: 'skincare', text: '髮油', checked: false },
-                { id: 'x_32', cat: 'skincare', text: '髮香水', checked: false },
-                { id: 'x_33', cat: 'skincare', text: '護髮乳', checked: false },
-                { id: 'x_34', cat: 'skincare', text: '吹風機', checked: false },
-                { id: 'x_35', cat: 'skincare', text: '髮圈', checked: false },
-                { id: 'x_36', cat: 'skincare', text: '大髮夾', checked: false },
-                { id: 'x_37', cat: 'skincare', text: '牙套', checked: false },
-                { id: 'x_38', cat: 'skincare', text: '牙套保護盒', checked: false },
-                { id: 'x_39', cat: 'skincare', text: '牙刷', checked: false },
-                { id: 'x_40', cat: 'skincare', text: '牙線', checked: false },
-                { id: 'x_41', cat: 'skincare', text: '眼鏡', checked: false },
-                { id: 'x_42', cat: 'skincare', text: '隱形眼鏡/夾子', checked: false },
-                { id: 'x_43', cat: 'skincare', text: '爽身噴霧', tag: '液體/噴霧限制', checked: false },
-                { id: 'x_44', cat: 'skincare', text: '面膜儀', checked: false },
-                { id: 'x_45', cat: 'skincare', text: '洗臉巾', checked: false },
-                { id: 'x_46', cat: 'skincare', text: '洗衣精', checked: false },
-                { id: 'x_47', cat: 'skincare', text: '身體乳', checked: false },
-                { id: 'x_48', cat: 'skincare', text: '沐浴油', checked: false },
-                { id: 'x_49', cat: 'skincare', text: '私密清洗', checked: false },
-                { id: 'x_50', cat: 'skincare', text: '私密油', checked: false },
-                { id: 'x_51', cat: 'skincare', text: '臉部油', checked: false },
-
-                // 💤 睡覺用品 (9 項)
-                { id: 'x_52', cat: 'sleep', text: '耳塞', checked: false },
-                { id: 'x_53', cat: 'sleep', text: '耳機', checked: false },
-                { id: 'x_54', cat: 'sleep', text: '安眠藥', checked: false },
-                { id: 'x_55', cat: 'sleep', text: '枕頭套', checked: false },
-                { id: 'x_56', cat: 'sleep', text: '小被被', checked: false },
-                { id: 'x_57', cat: 'sleep', text: '睡衣', checked: false },
-                { id: 'x_58', cat: 'sleep', text: '唇膜', checked: false },
-                { id: 'x_59', cat: 'sleep', text: '眼罩', checked: false },
-                { id: 'x_60', cat: 'sleep', text: '按摩器', checked: false },
-
-                // 👗 衣服 & 配件 (15 項)
-                { id: 'x_62', cat: 'clothes', text: '內衣', checked: false },
-                { id: 'x_63', cat: 'clothes', text: '內褲', checked: false },
-                { id: 'x_64', cat: 'clothes', text: '泳衣', checked: false },
-                { id: 'x_65', cat: 'clothes', text: '泳鏡', checked: false },
-                { id: 'x_66', cat: 'clothes', text: '泳帽', checked: false },
-                { id: 'x_67', cat: 'clothes', text: '上衣', checked: false },
-                { id: 'x_68', cat: 'clothes', text: '下身', checked: false },
-                { id: 'x_69', cat: 'clothes', text: '襪子', checked: false },
-                { id: 'x_70', cat: 'clothes', text: '跑鞋', checked: false },
-                { id: 'x_71', cat: 'clothes', text: '運動衣/褲', checked: false },
-                { id: 'x_72', cat: 'clothes', text: '袖套/頭巾', checked: false },
-                { id: 'x_73', cat: 'clothes', text: '帽子', checked: false },
-                { id: 'x_74', cat: 'clothes', text: '拖鞋', checked: false },
-                { id: 'x_75', cat: 'clothes', text: '衣架/涼衣繩', checked: false },
-                { id: 'x_76', cat: 'clothes', text: '襪子穿洗衣精', checked: false },
-
-                // 💊 衛生 & 保健 (7 項)
-                { id: 'x_77', cat: 'health', text: '飯前營養品', checked: false },
-                { id: 'x_78', cat: 'health', text: '飯後營養品', checked: false },
-                { id: 'x_79', cat: 'health', text: '藥品', checked: false },
-                { id: 'x_80', cat: 'health', text: '衛生棉', checked: false },
-                { id: 'x_81', cat: 'health', text: '生理褲', checked: false },
-                { id: 'x_82', cat: 'health', text: '過碳酸鈉', checked: false },
-                { id: 'x_83', cat: 'health', text: '小剪刀', tag: '須託運', checked: false },
-
-                // 🔌 3C & 飛航規定 (8 項)
-                { id: 'x_84', cat: 'tech', text: '延長線', checked: false },
-                { id: 'x_85', cat: 'tech', text: '充電線（2條）', checked: false },
-                { id: 'x_86', cat: 'tech', text: '耳機（藍牙耳機與充電盒亦須隨身手提）', tag: '須隨身手提', checked: false },
-                { id: 'x_87', cat: 'tech', text: '手錶充電線', checked: false },
-                { id: 'x_88', cat: 'tech', text: '行動電源充電線', checked: false },
-                { id: 'x_89', cat: 'tech', text: '行動電源（限帶 2 個（160Wh 以下）、端子須絕緣保護、嚴禁放頭頂置物櫃且機上禁用禁充。）', tag: '限帶2個/禁用充', checked: false },
-                { id: 'x_90', cat: 'tech', text: '平板', checked: false },
-                { id: 'x_91', cat: 'tech', text: '充電頭', checked: false }
-            ],
-            ayigu: [
-                // 🍼 吃吃 (19 項)
-                { id: 'a_1', cat: 'eat', text: 'Q貝', checked: false },
-                { id: 'a_2', cat: 'eat', text: '奶粉', checked: false },
-                { id: 'a_3', cat: 'eat', text: '零食', checked: false },
-                { id: 'a_4', cat: 'eat', text: '寶寶粥', checked: false },
-                { id: 'a_5', cat: 'eat', text: '水', checked: false },
-                { id: 'a_6', cat: 'eat', text: '熱水', checked: false },
-                { id: 'a_7', cat: 'eat', text: '悶燒罐', checked: false },
-                { id: 'a_8', cat: 'eat', text: '熱水壺', checked: false },
-                { id: 'a_9', cat: 'eat', text: '冷水壺', checked: false },
-                { id: 'a_10', cat: 'eat', text: '小湯匙', checked: false },
-                { id: 'a_11', cat: 'eat', text: '小叉子', checked: false },
-                { id: 'a_12', cat: 'eat', text: '小碗', checked: false },
-                { id: 'a_13', cat: 'eat', text: '手掌盒', checked: false },
-                { id: 'a_14', cat: 'eat', text: '食物剪刀', tag: '須託運', checked: false },
-                { id: 'a_15', cat: 'eat', text: '圍兜兜', checked: false },
-                { id: 'a_43', cat: 'eat', text: '奶瓶', checked: false },
-                { id: 'a_44', cat: 'eat', text: '奶瓶清潔劑', tag: '液體限制', checked: false },
-                { id: 'a_45', cat: 'eat', text: '奶瓶刷', checked: false },
-                { id: 'a_46', cat: 'eat', text: '奶瓶晾乾架', checked: false },
-
-                // 👕 穿穿 (11 項)
-                { id: 'a_16', cat: 'wear', text: '外出短袖上衣', checked: false },
-                { id: 'a_17', cat: 'wear', text: '外出短褲', checked: false },
-                { id: 'a_18', cat: 'wear', text: '外出長袖上衣', checked: false },
-                { id: 'a_19', cat: 'wear', text: '外出長褲', checked: false },
-                { id: 'a_20', cat: 'wear', text: '備用長袖(褲)', checked: false },
-                { id: 'a_21', cat: 'wear', text: '備用短袖(褲)', checked: false },
-                { id: 'a_22', cat: 'wear', text: '襪子', checked: false },
-                { id: 'a_23', cat: 'wear', text: '鞋子', checked: false },
-                { id: 'a_24', cat: 'wear', text: '尿布', checked: false },
-                { id: 'a_25', cat: 'wear', text: '外套', checked: false },
-                { id: 'a_26', cat: 'wear', text: '平安符', checked: false },
-
-                // 🎒 隨身包包 (9 項)
-                { id: 'a_27', cat: 'bag', text: '防蚊液', tag: '液體限制', checked: false },
-                { id: 'a_28', cat: 'bag', text: '酒精紙巾', checked: false },
-                { id: 'a_29', cat: 'bag', text: '濕紙巾', checked: false },
-                { id: 'a_30', cat: 'bag', text: '消毒噴霧', tag: '液體限制', checked: false },
-                { id: 'a_47', cat: 'bag', text: '小餅乾', checked: false },
-                { id: 'a_48', cat: 'bag', text: '水壺', checked: false },
-                { id: 'a_49', cat: 'bag', text: '小玩具', checked: false },
-                { id: 'a_50', cat: 'bag', text: '畫筆', checked: false },
-                { id: 'a_51', cat: 'bag', text: '畫本', checked: false },
-
-                // 🌡️ 藥藥 (3 項)
-                { id: 'a_31', cat: 'med', text: '退燒藥', tag: '液體限制', checked: false },
-                { id: 'a_32', cat: 'med', text: '喂藥器', checked: false },
-                { id: 'a_33', cat: 'med', text: '溫度計', checked: false },
-
-                // 💤 睡覺 (9 項)
-                { id: 'a_34', cat: 'sleep_ayigu', text: '被被', checked: false },
-                { id: 'a_35', cat: 'sleep_ayigu', text: '蓋蓋', checked: false },
-                { id: 'a_36', cat: 'sleep_ayigu', text: '小兔子2隻', checked: false },
-                { id: 'a_37', cat: 'sleep_ayigu', text: '防踢被', checked: false },
-                { id: 'a_38', cat: 'sleep_ayigu', text: '睡衣', checked: false },
-                { id: 'a_39', cat: 'sleep_ayigu', text: '睡覺用尿布', checked: false },
-                { id: 'a_40', cat: 'sleep_ayigu', text: '牙刷', checked: false },
-                { id: 'a_41', cat: 'sleep_ayigu', text: '牙膏', tag: '液體限制', checked: false },
-                { id: 'a_42', cat: 'sleep_ayigu', text: '口腔噴霧', tag: '液體限制', checked: false }
-            ]
-        };
-
-        let state = {
-            categories: { xuan: [], ayigu: [] },
-            items: { xuan: [], ayigu: [] }
-        };
-        let activePerson = 'xuan';
-        let activeCat = 'all';
-        let expandedCats = { xuan: {}, ayigu: {} };
-        let onlyUnpacked = false;
-        let isEditMode = false;
-        let isAddOpen = false;
-        let addMode = 'item';
-        let searchQuery = '';
-        let lastDeleted = null;
-        let undoTimer = null;
-        let pendingModalAction = null;
-
-        function loadState() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    state.categories = parsed.categories && Array.isArray(parsed.categories.xuan)
-                        ? parsed.categories
-                        : JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
-                    state.items = parsed.items && Array.isArray(parsed.items.xuan)
-                        ? parsed.items
-                        : JSON.parse(JSON.stringify(DEFAULT_ITEMS));
-                } else {
-                    state = {
-                        categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),
-                        items: JSON.parse(JSON.stringify(DEFAULT_ITEMS))
-                    };
-                    saveState();
-                }
-            } catch (e) {
-                state = {
-                    categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),
-                    items: JSON.parse(JSON.stringify(DEFAULT_ITEMS))
-                };
-            }
-        }
-
-        function saveState() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-            } catch (e) {
-                console.error('儲存進度失敗', e);
-            }
-        }
-
-        function switchPerson(person) {
-            if (activePerson === person) return;
-            activePerson = person;
-            activeCat = 'all';
-            searchQuery = '';
-            document.getElementById('search-input').value = '';
-            document.getElementById('clear-search-btn').classList.add('hidden');
-
-            const tabXuan = document.getElementById('tab-xuan');
-            const tabAyigu = document.getElementById('tab-ayigu');
-            const badgeXuan = document.getElementById('badge-xuan');
-            const badgeAyigu = document.getElementById('badge-ayigu');
-
-            if (person === 'ayigu') {
-                document.body.classList.add('theme-ayigu');
-                document.getElementById('header-icon').textContent = '🧳';
-
-                tabAyigu.style.background = 'linear-gradient(135deg, #00897B 0%, #1E88E5 100%)';
-                tabAyigu.style.color = '#FFFFFF';
-                tabAyigu.style.boxShadow = '0 0 10px rgba(0, 137, 123, 0.35)';
-                tabAyigu.classList.add('shadow-sm');
-                badgeAyigu.style.backgroundColor = 'rgba(255,255,255,0.25)';
-                badgeAyigu.style.color = '#FFFFFF';
-
-                tabXuan.style.background = 'transparent';
-                tabXuan.style.color = 'var(--text-sub)';
-                tabXuan.style.boxShadow = 'none';
-                tabXuan.classList.remove('shadow-sm');
-                badgeXuan.style.backgroundColor = '#FFFFFF';
-                badgeXuan.style.color = 'var(--text-sub)';
-            } else {
-                document.body.classList.remove('theme-ayigu');
-                document.getElementById('header-icon').textContent = '🧳';
-
-                tabXuan.style.background = 'linear-gradient(135deg, #D81B60 0%, #F4511E 100%)';
-                tabXuan.style.color = '#FFFFFF';
-                tabXuan.style.boxShadow = '0 0 10px rgba(216, 27, 96, 0.35)';
-                tabXuan.classList.add('shadow-sm');
-                badgeXuan.style.backgroundColor = 'rgba(255,255,255,0.25)';
-                badgeXuan.style.color = '#FFFFFF';
-
-                tabAyigu.style.background = 'transparent';
-                tabAyigu.style.color = 'var(--text-sub)';
-                tabAyigu.style.boxShadow = 'none';
-                tabAyigu.classList.remove('shadow-sm');
-                badgeAyigu.style.backgroundColor = '#FFFFFF';
-                badgeAyigu.style.color = 'var(--text-sub)';
-            }
-
-            populateCategorySelect();
-            renderAll();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-        function toggleCategoryExpand(catId) {
-            expandedCats[activePerson][catId] = !expandedCats[activePerson][catId];
-            renderCategories();
-            updateExpandAllButton();
-        }
-
-        function toggleExpandAll() {
-            const cats = state.categories[activePerson];
-            const anyClosed = cats.some(c => !expandedCats[activePerson][c.id]);
-            cats.forEach(c => {
-                expandedCats[activePerson][c.id] = anyClosed;
-            });
-            renderCategories();
-            updateExpandAllButton();
-        }
-
-        function updateExpandAllButton() {
-            const btn = document.getElementById('expand-all-btn');
-            const cats = state.categories[activePerson];
-            const allOpen = cats.length > 0 && cats.every(c => expandedCats[activePerson][c.id]);
-            btn.textContent = allOpen ? '收合全部大項' : '展開全部大項';
-        }
-
-        function populateCategorySelect() {
-            const select = document.getElementById('add-cat-select');
-            const cats = state.categories[activePerson];
-            select.innerHTML = cats.map(c => `<option value="${c.id}">${c.emoji} ${escapeHTML(c.fullTitle)}</option>`).join('');
-            if (activeCat !== 'all' && cats.some(c => c.id === activeCat)) {
-                select.value = activeCat;
-            }
-        }
-
-        function toggleAddDrawer(forceState) {
-            isAddOpen = typeof forceState === 'boolean' ? forceState : !isAddOpen;
-            const drawer = document.getElementById('add-drawer');
-            if (isAddOpen) {
-                populateCategorySelect();
-                drawer.classList.remove('hidden');
-                setTimeout(() => {
-                    if (addMode === 'item') {
-                        document.getElementById('add-name-input').focus();
-                    } else {
-                        document.getElementById('new-cat-name').focus();
-                    }
-                }, 40);
-            } else {
-                drawer.classList.add('hidden');
-            }
-        }
-
-        function setAddMode(mode) {
-            addMode = mode;
-            const itemBtn = document.getElementById('add-mode-item-btn');
-            const catBtn = document.getElementById('add-mode-cat-btn');
-            const itemPanel = document.getElementById('add-item-panel');
-            const catPanel = document.getElementById('add-cat-panel');
-
-            if (mode === 'item') {
-                itemBtn.style.background = 'var(--magic-grad)';
-                itemBtn.style.color = '#FFFFFF';
-                catBtn.style.background = 'linear-gradient(135deg, #FFF4CC 0%, #FFE082 100%)';
-                catBtn.style.color = 'var(--gold-text)';
-                itemPanel.classList.remove('hidden');
-                catPanel.classList.add('hidden');
-                document.getElementById('add-name-input').focus();
-            } else {
-                catBtn.style.background = 'var(--magic-grad)';
-                catBtn.style.color = '#FFFFFF';
-                itemBtn.style.background = 'linear-gradient(135deg, #FFF4CC 0%, #FFE082 100%)';
-                itemBtn.style.color = 'var(--gold-text)';
-                catPanel.classList.remove('hidden');
-                itemPanel.classList.add('hidden');
-                document.getElementById('new-cat-name').focus();
-            }
-        }
-
-        function openAddForCategory(event, catId) {
-            event.stopPropagation();
-            setAddMode('item');
-            toggleAddDrawer(true);
-            document.getElementById('add-cat-select').value = catId;
-            document.getElementById('add-name-input').focus();
-        }
-
-        function addNewCategory() {
-            const emoji = document.getElementById('new-cat-emoji').value;
-            const nameInput = document.getElementById('new-cat-name');
-            const rawName = nameInput.value.trim();
-
-            if (!rawName) {
-                nameInput.focus();
-                return;
-            }
-
-            const newCatId = `cat_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`;
-            const newCat = {
-                id: newCatId,
-                name: rawName,
-                emoji,
-                fullTitle: rawName,
-                isCustom: true
-            };
-
-            state.categories[activePerson].push(newCat);
-            expandedCats[activePerson][newCatId] = true;
-            saveState();
-
-            nameInput.value = '';
-            populateCategorySelect();
-            document.getElementById('add-cat-select').value = newCatId;
-            setAddMode('item');
-            renderAll();
-        }
-
-        function deleteCategory(event, catId) {
-            event.stopPropagation();
-            const cats = state.categories[activePerson];
-            const catIndex = cats.findIndex(c => c.id === catId);
-            if (catIndex === -1) return;
-
-            const [removedCat] = cats.splice(catIndex, 1);
-            const removedItems = state.items[activePerson].filter(i => i.cat === catId);
-            state.items[activePerson] = state.items[activePerson].filter(i => i.cat !== catId);
-
-            lastDeleted = {
-                type: 'category',
-                person: activePerson,
-                cat: removedCat,
-                catIndex,
-                items: removedItems
-            };
-
-            if (activeCat === catId) {
-                activeCat = 'all';
-            }
-
-            saveState();
-            populateCategorySelect();
-            renderAll();
-            showUndoToast(`已刪除大項「${removedCat.fullTitle}」`);
-        }
-
-        function addNewItem() {
-            const cat = document.getElementById('add-cat-select').value;
-            const nameInput = document.getElementById('add-name-input');
-            const tagSelect = document.getElementById('add-tag-select');
-            const text = nameInput.value.trim();
-
-            if (!text) {
-                nameInput.focus();
-                return;
-            }
-
-            const newItem = {
-                id: `${activePerson}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-                cat,
-                text,
-                checked: false
-            };
-
-            if (tagSelect.value) {
-                newItem.tag = tagSelect.value;
-            }
-
-            state.items[activePerson].push(newItem);
-            expandedCats[activePerson][cat] = true;
-            saveState();
-
-            nameInput.value = '';
-            tagSelect.value = '';
-            toggleAddDrawer(false);
-
-            if (activeCat !== 'all' && activeCat !== cat) {
-                activeCat = cat;
-            }
-
-            renderAll();
-        }
-
-        function toggleEditMode() {
-            isEditMode = !isEditMode;
-            const btn = document.getElementById('edit-mode-btn');
-            if (isEditMode) {
-                btn.textContent = '完成';
-                btn.style.color = '#FFFFFF';
-                btn.style.background = 'var(--magic-grad)';
-            } else {
-                btn.textContent = '編輯';
-                btn.style.color = 'var(--text-main)';
-                btn.style.background = 'transparent';
-            }
-            renderCategories();
-        }
-
-        function deleteItem(id) {
-            const list = state.items[activePerson];
-            const index = list.findIndex(item => item.id === id);
-            if (index === -1) return;
-
-            const [removed] = list.splice(index, 1);
-            lastDeleted = {
-                type: 'item',
-                person: activePerson,
-                item: removed,
-                index
-            };
-
-            saveState();
-            renderAll();
-            showUndoToast(`已刪除「${removed.text}」`);
-        }
-
-        function undoLastDelete() {
-            if (!lastDeleted) return;
-            const { type, person } = lastDeleted;
-
-            if (type === 'item') {
-                const list = state.items[person];
-                list.splice(Math.min(lastDeleted.index, list.length), 0, lastDeleted.item);
-            } else if (type === 'category') {
-                const cats = state.categories[person];
-                cats.splice(Math.min(lastDeleted.catIndex, cats.length), 0, lastDeleted.cat);
-                state.items[person].push(...lastDeleted.items);
-            }
-
-            lastDeleted = null;
-            saveState();
-            hideUndoToast();
-            populateCategorySelect();
-
-            if (activePerson !== person) {
-                switchPerson(person);
-            } else {
-                renderAll();
-            }
-        }
-
-        function showUndoToast(msg) {
-            const toast = document.getElementById('undo-toast');
-            document.getElementById('undo-toast-msg').textContent = msg;
-            toast.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-3');
-            clearTimeout(undoTimer);
-            undoTimer = setTimeout(hideUndoToast, 4000);
-        }
-
-        function hideUndoToast() {
-            const toast = document.getElementById('undo-toast');
-            toast.classList.add('opacity-0', 'pointer-events-none', 'translate-y-3');
-        }
-
-        function toggleCheck(id) {
-            const item = state.items[activePerson].find(i => i.id === id);
-            if (!item) return;
-            item.checked = !item.checked;
-            saveState();
-            renderAll();
-        }
-
-        function toggleUnpacked() {
-            onlyUnpacked = !onlyUnpacked;
-            const btn = document.getElementById('unpacked-btn');
-            if (onlyUnpacked) {
-                btn.style.background = 'linear-gradient(135deg, #00897B 0%, #1E88E5 100%)';
-                btn.style.color = '#FFFFFF';
-                btn.style.borderColor = 'transparent';
-            } else {
-                btn.style.background = '#FFFFFF';
-                btn.style.color = 'var(--text-main)';
-                btn.style.borderColor = 'var(--border-color)';
-            }
-            renderCategories();
-        }
-
-        function handleSearch(val) {
-            searchQuery = val.trim().toLowerCase();
-            const clearBtn = document.getElementById('clear-search-btn');
-            if (searchQuery) {
-                clearBtn.classList.remove('hidden');
-            } else {
-                clearBtn.classList.add('hidden');
-            }
-            renderCategories();
-        }
-
-        function clearSearch() {
-            document.getElementById('search-input').value = '';
-            handleSearch('');
-        }
-
-        function selectCategory(catId) {
-            activeCat = catId;
-            if (catId !== 'all') {
-                expandedCats[activePerson][catId] = true;
-                const select = document.getElementById('add-cat-select');
-                if (select) select.value = catId;
-            }
-            renderBottomNav();
-            renderCategories();
-            updateExpandAllButton();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-        function getBadgeStyle(tag) {
-            if (tag === '須託運') return { cls: 'badge-checked', icon: '✈️' };
-            if (tag === '須隨身手提') return { cls: 'badge-carryon', icon: '🎒' };
-            if (tag === '限帶2個/禁用充') return { cls: 'badge-danger', icon: '⚠️' };
-            return { cls: 'badge-liquid', icon: '💧' };
-        }
-
-        function escapeHTML(str) {
-            return str.replace(/[&<>"']/g, m => ({
-                '&': '&amp;',
-                '<': '&lt;',
-                '>': '&gt;',
-                '"': '&quot;',
-                "'": '&#39;'
-            })[m]);
-        }
-
-        function updateProgress() {
-            const xTotal = state.items.xuan.length;
-            const xDone = state.items.xuan.filter(i => i.checked).length;
-
-            const aTotal = state.items.ayigu.length;
-            const aDone = state.items.ayigu.filter(i => i.checked).length;
-
-            const grandTotal = xTotal + aTotal;
-            const grandDone = xDone + aDone;
-            const grandPct = grandTotal === 0 ? 0 : Math.round((grandDone / grandTotal) * 100);
-
-            document.getElementById('grand-progress-text').textContent = `合計 ${grandDone}/${grandTotal} (${grandPct}%)`;
-            document.getElementById('grand-progress-bar').style.width = `${grandPct}%`;
-
-            document.getElementById('badge-xuan').textContent = `${xDone}/${xTotal}`;
-            document.getElementById('badge-ayigu').textContent = `${aDone}/${aTotal}`;
-
-            const isXuan = activePerson === 'xuan';
-            const pTotal = isXuan ? xTotal : aTotal;
-            const pDone = isXuan ? xDone : aDone;
-            const pPct = pTotal === 0 ? 0 : Math.round((pDone / pTotal) * 100);
-
-            document.getElementById('person-progress-stat').textContent = `${isXuan ? '🌺 璇璇' : '🌿 啊依咕'}：已完成 ${pDone} / ${pTotal} 項 (${pPct}%)`;
-
-            const banner = document.getElementById('all-done-banner');
-            if (pTotal > 0 && pDone === pTotal) {
-                banner.classList.remove('hidden');
-                banner.textContent = isXuan
-                    ? '✨ 奇蹟降臨！🌺 璇璇的所有行李都打包完成囉！'
-                    : '✨ 奇蹟降臨！🌿 啊依咕的所有用品都打包完成囉！';
-            } else {
-                banner.classList.add('hidden');
-            }
-        }
-
-        function renderBottomNav() {
-            const container = document.getElementById('bottom-nav-scroll');
-            const allOption = { id: 'all', name: '全部', emoji: '🦋' };
-            const cats = [allOption, ...state.categories[activePerson]];
-            const items = state.items[activePerson];
-
-            container.innerHTML = cats.map(c => {
-                const catItems = c.id === 'all' ? items : items.filter(i => i.cat === c.id);
-                const left = catItems.filter(i => !i.checked).length;
-                const isAllDone = catItems.length > 0 && left === 0;
-                const isActive = activeCat === c.id;
-
-                return `
-                    <button onclick="selectCategory('${c.id}')" class="shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold transition-all ${isActive ? 'text-white shadow-sm' : 'theme-soft border theme-border'}" style="${isActive ? 'background: var(--magic-grad); box-shadow: 0 0 10px rgba(255, 179, 0, 0.45);' : 'color: var(--text-main);'}">
-                        <span>${c.emoji}</span>
-                        <span>${escapeHTML(c.name)}</span>
-                        <span class="text-[10px] px-1.5 py-0.2 rounded-full ${isActive ? 'bg-white/25 text-white' : (isAllDone ? 'magic-glow-badge' : 'theme-gold-pill')}">
-                            ${isAllDone ? '★' : left}
-                        </span>
-                    </button>
-                `;
-            }).join('');
-        }
-
-        function renderCategories() {
-            const container = document.getElementById('categories-container');
-            const cats = state.categories[activePerson];
-            const targetCats = activeCat === 'all' ? cats : cats.filter(c => c.id === activeCat);
-            const items = state.items[activePerson];
-
-            let html = '';
-            let visibleCount = 0;
-
-            targetCats.forEach((cat, index) => {
-                const allCatItems = items.filter(i => i.cat === cat.id);
-                const doneCount = allCatItems.filter(i => i.checked).length;
-                const isCatComplete = allCatItems.length > 0 && doneCount === allCatItems.length;
-                const doorClass = `door-bar-${index % 6}`;
-
-                const filtered = allCatItems.filter(item => {
-                    if (onlyUnpacked && item.checked) return false;
-                    if (searchQuery) {
-                        const matchText = item.text.toLowerCase().includes(searchQuery);
-                        const matchTag = item.tag && item.tag.toLowerCase().includes(searchQuery);
-                        if (!matchText && !matchTag) return false;
-                    }
-                    return true;
-                });
-
-                visibleCount += filtered.length;
-
-                if (filtered.length === 0 && (onlyUnpacked || searchQuery)) {
-                    return;
-                }
-
-                const isExpanded = Boolean(expandedCats[activePerson][cat.id] || searchQuery || onlyUnpacked);
-
-                html += `
-                    <section class="rounded-2xl magic-card ${doorClass} overflow-hidden">
-                        <!-- 分類標題列（點擊展開或縮起） -->
-                        <div onclick="toggleCategoryExpand('${cat.id}')" class="flex items-center justify-between px-3.5 py-3 cursor-pointer select-none transition-colors ${isExpanded ? 'border-b theme-border theme-soft/70' : ''}">
-                            <div class="flex items-center gap-2 min-w-0">
-                                <span class="text-base shrink-0">${cat.emoji}</span>
-                                <h2 class="font-magic text-[14px] font-bold truncate" style="color: var(--text-main);">${escapeHTML(cat.fullTitle)}</h2>
-                                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0 ${isCatComplete ? 'magic-glow-badge' : 'theme-gold-pill'}">
-                                    ${isCatComplete ? '★ 完成' : `${doneCount}/${allCatItems.length}`}
-                                </span>
-                            </div>
-
-                            <div class="flex items-center gap-1 shrink-0">
-                                <button onclick="openAddForCategory(event, '${cat.id}')" title="在此大項新增物品" class="w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold active:scale-90" style="color: var(--accent);">
-                                    ＋
-                                </button>
-
-                                ${isEditMode ? `
-                                    <button onclick="deleteCategory(event, '${cat.id}')" title="刪除此大項" class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold" style="background-color: #FCE4EC; color: #AD1457;">
-                                        ×
-                                    </button>
-                                ` : `
-                                    <span class="w-6 h-6 flex items-center justify-center text-xs chevron-icon ${isExpanded ? 'chevron-open' : ''}" style="color: var(--text-sub);">
-                                        ▼
-                                    </span>
-                                `}
-                            </div>
-                        </div>
-
-                        <!-- 展開後才顯示的物品清單 -->
-                        ${isExpanded ? `
-                            <div class="divide-y" style="border-color: var(--bg-soft);">
-                                ${filtered.length === 0 ? `
-                                    <div class="py-5 text-center text-xs" style="color: var(--text-muted);">
-                                        此大項目前無項目，點右上角「＋」可新增
-                                    </div>
-                                ` : filtered.map(item => {
-                                    const badge = item.tag ? getBadgeStyle(item.tag) : null;
-                                    return `
-                                        <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 transition-colors ${item.checked ? 'item-checked' : ''}" style="border-color: var(--bg-soft);">
-                                            <div onclick="toggleCheck('${item.id}')" class="flex-1 min-w-0 flex items-start gap-2.5 cursor-pointer py-0.5">
-                                                <div class="check-box w-5 h-5 rounded-md flex items-center justify-center text-white text-xs font-bold shrink-0 mt-0.5">
-                                                    ${item.checked ? '✓' : ''}
-                                                </div>
-                                                <div class="flex-1 min-w-0 flex flex-wrap items-center gap-1.5">
-                                                    <span class="item-label text-[14px] leading-snug break-words" style="color: var(--text-main);">${escapeHTML(item.text)}</span>
-                                                    ${badge ? `
-                                                        <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md text-[10px] font-bold ${badge.cls}">
-                                                            ${badge.icon} ${escapeHTML(item.tag)}
-                                                        </span>
-                                                    ` : ''}
-                                                </div>
-                                            </div>
-
-                                            ${isEditMode ? `
-                                                <button onclick="deleteItem('${item.id}')" title="刪除此項目" class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0" style="background-color: #FCE4EC; color: #AD1457;">
-                                                    ×
-                                                </button>
-                                            ` : ''}
-                                        </div>
-                                    `;
-                                }).join('')}
-                            </div>
-                        ` : ''}
-                    </section>
-                `;
-            });
-
-            if (visibleCount === 0 && (onlyUnpacked || searchQuery)) {
-                html = `
-                    <div class="rounded-2xl magic-card overflow-hidden text-center">
-                        <div class="py-10 px-4">
-                            <div class="text-2xl mb-1.5">🦋</div>
-                            <div class="text-xs font-bold mb-1" style="color: var(--text-main);">
-                                ${onlyUnpacked && !searchQuery ? '這一區的物品都打包完成囉！' : '找不到符合的物品'}
-                            </div>
-                            <div class="text-[11px]" style="color: var(--text-sub);">
-                                可點擊上方「＋ 新增」將需要的物品加入清單
-                            </div>
-                        </div>
-                    </div>
-                `;
-            }
-
-            container.innerHTML = html;
-        }
-
-        function renderAll() {
-            updateProgress();
-            renderBottomNav();
-            renderCategories();
-            updateExpandAllButton();
-        }
-
-        function openConfirmModal(action) {
-            pendingModalAction = action;
-            const modal = document.getElementById('confirm-modal');
-            const title = document.getElementById('modal-title');
-            const desc = document.getElementById('modal-desc');
-            const who = activePerson === 'xuan' ? '【🌺 璇璇】' : '【🌿 啊依咕の清單】';
-
-            if (action === 'resetChecks') {
-                title.textContent = `重置 ${who} 勾選？`;
-                desc.textContent = '這會把目前分頁所有物品恢復為「未勾選」，但會保留妳自己新增或刪除的大項與物品。';
-            } else if (action === 'restoreDefaults') {
-                title.textContent = `恢復 ${who} 預設項目？`;
-                desc.textContent = '這會把目前分頁的大項與物品還原回最初預設值（不影響另一位成員的資料）。';
-            }
-
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeConfirmModal() {
-            pendingModalAction = null;
-            const modal = document.getElementById('confirm-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        document.getElementById('modal-confirm-btn').addEventListener('click', () => {
-            if (pendingModalAction === 'resetChecks') {
-                state.items[activePerson].forEach(i => i.checked = false);
-                saveState();
-                renderAll();
-            } else if (pendingModalAction === 'restoreDefaults') {
-                state.categories[activePerson] = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES[activePerson]));
-                state.items[activePerson] = JSON.parse(JSON.stringify(DEFAULT_ITEMS[activePerson]));
-                expandedCats[activePerson] = {};
-                saveState();
-                activeCat = 'all';
-                populateCategorySelect();
-                renderAll();
-            }
-            closeConfirmModal();
-        });
-
-        document.getElementById('add-name-input').addEventListener('keypress', e => {
-            if (e.key === 'Enter') addNewItem();
-        });
-        document.getElementById('new-cat-name').addEventListener('keypress', e => {
-            if (e.key === 'Enter') addNewCategory();
-        });
-
-        window.onload = function () {
-            loadState();
-            populateCategorySelect();
-            renderAll();
-        };
-    </script>
+  </header>
+
+  <main class="max-w-lg mx-auto px-3.5 pt-3">
+    <div class="flex items-center justify-between text-[11px] font-bold mb-2.5 px-1">
+      <span id="p-stat">🌺 璇璇：已完成 0 / 90 項 (0%)</span>
+      <button id="btn-exp-all" onclick="toggleAllExpand()" class="px-2.5 py-1 rounded-xl gold-pill">展開全部大項</button>
+    </div>
+    <div id="done-banner" class="hidden mb-3 p-3 rounded-2xl text-center text-xs font-bold done-glow"></div>
+    <div id="list-wrap" class="space-y-2.5"></div>
+    <div class="mt-6 flex justify-center gap-4 text-[11px]" style="color:var(--muted)">
+      <button onclick="askAction('reset')">🔄 重置本頁勾選</button>
+      <span>•</span>
+      <button onclick="askAction('restore')">📋 恢復預設項目</button>
+    </div>
+  </main>
+
+  <nav class="nav-wrap"><div id="nav-scroll" class="nav-scroll max-w-lg mx-auto"></div></nav>
+
+  <div id="toast" class="fixed left-1/2 -translate-x-1/2 z-40 flex items-center gap-3 px-3.5 py-2 rounded-2xl text-xs text-white shadow-lg transition-all opacity-0 pointer-events-none translate-y-3" style="bottom:calc(82px + env(safe-area-inset-bottom,0px));background:#2A1624;border:1px solid var(--gold)">
+    <span id="toast-txt" class="truncate">已刪除</span>
+    <button onclick="undoDelete()" class="px-2.5 py-1 rounded-lg font-bold text-[11px] shrink-0" style="background:var(--gold);color:#2A1624">復原</button>
+  </div>
+
+  <div id="modal" class="hidden fixed inset-0 z-50 items-center justify-center p-4" style="background:rgba(0,0,0,0.45)">
+    <div class="card w-full max-w-xs text-center">
+      <div class="p-5">
+        <h3 id="m-title" class="text-[15px] font-bold mb-1.5">確認操作</h3>
+        <p id="m-desc" class="text-xs mb-4" style="color:var(--sub)"></p>
+        <div class="flex gap-2">
+          <button onclick="closeModal()" class="flex-1 h-9 rounded-xl text-xs font-bold border" style="background:var(--soft);border-color:var(--border)">取消</button>
+          <button id="m-ok" class="flex-1 h-9 rounded-xl text-xs font-bold text-white" style="background:var(--grad)">確定</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const KEY = 'packing_list_compact_v6';
+    const DEF_CATS = {
+      xuan: [
+        { id:'makeup', name:'化妝品', emoji:'💄', full:'化妝品 & 髮型' },
+        { id:'skincare', name:'保養品', emoji:'🧴', full:'保養品 & 盥洗日常' },
+        { id:'sleep', name:'睡覺用品', emoji:'💤', full:'睡覺用品' },
+        { id:'clothes', name:'衣服', emoji:'👗', full:'衣服 & 配件' },
+        { id:'health', name:'衛生', emoji:'💊', full:'衛生 & 保健' },
+        { id:'tech', name:'3C', emoji:'🔌', full:'3C & 飛航規定' }
+      ],
+      ayigu: [
+        { id:'eat', name:'吃吃', emoji:'🍼', full:'吃吃' },
+        { id:'wear', name:'穿穿', emoji:'👕', full:'穿穿' },
+        { id:'bag', name:'隨身包包', emoji:'🎒', full:'隨身包包' },
+        { id:'med', name:'藥藥', emoji:'🌡️', full:'藥藥' },
+        { id:'sleep_a', name:'睡覺', emoji:'💤', full:'睡覺' }
+      ]
+    };
+    const mk = (p, cat, arr) => arr.map((t, i) => {
+      const [text, tag] = Array.isArray(t) ? t : [t, ''];
+      return { id:`${p}_${cat}_${i}`, cat, text, tag, checked:false };
+    });
+    const DEF_ITEMS = {
+      xuan: [
+        ...mk('x','makeup',['防曬','粉底','化妝海綿','遮瑕','蜜粉','蜜粉刷','眉筆','螺旋刷','眼影刷','眼線刷','眼影盤','亮片盤','口紅',['香水','液體限制'],'睫毛夾','睫毛膏','髮雕','電棒捲','離子夾']),
+        ...mk('x','skincare',['卸妝油/膏','睫毛卸除','洗面乳','清潔泥膜','保濕面膜','化妝水','化妝棉','精華液','眼霜','面霜','梳子','髮油','髮香水','護髮乳','吹風機','髮圈','大髮夾','牙套','牙套保護盒','牙刷','牙線','眼鏡','隱形眼鏡/夾子',['爽身噴霧','液體限制'],'面膜儀','洗臉巾','洗衣精','身體乳','沐浴油','私密清洗','私密油','臉部油']),
+        ...mk('x','sleep',['耳塞','耳機','安眠藥','枕頭套','小被被','睡衣','唇膜','眼罩','按摩器']),
+        ...mk('x','clothes',['內衣','內褲','泳衣','泳鏡','泳帽','上衣','下身','襪子','跑鞋','運動衣/褲','袖套/頭巾','帽子','拖鞋','衣架/涼衣繩','襪子穿洗衣精']),
+        ...mk('x','health',['飯前營養品','飯後營養品','藥品','衛生棉','生理褲','過碳酸鈉',['小剪刀','須託運']]),
+        ...mk('x','tech',['延長線','充電線（2條）',['耳機（藍牙耳機與充電盒亦須隨身手提）','須隨身手提'],'手錶充電線','行動電源充電線',['行動電源（限帶 2 個（160Wh 以下）、端子須絕緣保護、嚴禁放頭頂置物櫃且機上禁用禁充。）','限帶2個/禁用充'],'平板','充電頭'])
+      ],
+      ayigu: [
+        ...mk('a','eat',['Q貝','奶粉','零食','寶寶粥','水','熱水','悶燒罐','熱水壺','冷水壺','小湯匙','小叉子','小碗','手掌盒',['食物剪刀','須託運'],'圍兜兜','奶瓶','奶瓶清潔劑','奶瓶刷','奶瓶晾乾架']),
+        ...mk('a','wear',['外出短袖上衣','外出短褲','外出長袖上衣','外出長褲','備用長袖(褲)','備用短袖(褲)','襪子','鞋子','尿布','外套','平安符']),
+        ...mk('a','bag',['防蚊液','酒精紙巾','濕紙巾','消毒噴霧','小餅乾','水壺','小玩具','畫筆','畫本']),
+        ...mk('a','med',['退燒藥','喂藥器','溫度計']),
+        ...mk('a','sleep_a',['被被','蓋蓋','小兔子2隻','防踢被','睡衣','睡覺用尿布','牙刷','牙膏','口腔噴霧'])
+      ]
+    };
+
+    let db = { cats:{xuan:[],ayigu:[]}, items:{xuan:[],ayigu:[]} };
+    let person = 'xuan', catFilter = 'all', q = '', unpackedOnly = false, editMode = false, addOpen = false, addMode = 'item';
+    let expanded = { xuan:{}, ayigu:{} }, lastDel = null, toastTimer = null, modalAct = null;
+
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const tagCls = t => t==='須託運'?'t-chk':t==='須隨身手提'?'t-bag':t==='限帶2個/禁用充'?'t-pwr':'t-liq';
+
+    function load() {
+      try {
+        const raw = localStorage.getItem(KEY);
+        if (raw) { const p = JSON.parse(raw); db.cats = p.cats; db.items = p.items; return; }
+      } catch(e){}
+      db = { cats: structuredClone(DEF_CATS), items: structuredClone(DEF_ITEMS) };
+      save();
+    }
+    function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch(e){} }
+
+    function switchPerson(p) {
+      if (person === p) return;
+      person = p; catFilter = 'all'; setQuery('');
+      document.body.classList.toggle('ayigu', p === 'ayigu');
+      const tx = document.getElementById('tab-xuan'), ta = document.getElementById('tab-ayigu');
+      tx.style.background = p==='xuan' ? 'var(--grad)' : 'transparent';
+      tx.style.color = p==='xuan' ? '#fff' : 'var(--sub)';
+      ta.style.background = p==='ayigu' ? 'var(--grad)' : 'transparent';
+      ta.style.color = p==='ayigu' ? '#fff' : 'var(--sub)';
+      fillCats(); render(); scrollTo({top:0,behavior:'smooth'});
+    }
+
+    function fillCats() {
+      const sel = document.getElementById('sel-cat');
+      sel.innerHTML = db.cats[person].map(c => `<option value="${c.id}">${c.emoji} ${esc(c.full)}</option>`).join('');
+      if (catFilter !== 'all') sel.value = catFilter;
+    }
+
+    function toggleDrawer(force) {
+      addOpen = typeof force === 'boolean' ? force : !addOpen;
+      document.getElementById('drawer').classList.toggle('hidden', !addOpen);
+      if (addOpen) { fillCats(); setTimeout(() => document.getElementById(addMode==='item'?'inp-item':'inp-cat').focus(), 40); }
+    }
+
+    function setAddMode(m) {
+      addMode = m;
+      document.getElementById('m-item').className = `px-2.5 py-1 rounded-lg text-[11px] font-bold ${m==='item'?'text-white':'gold-pill'}`;
+      document.getElementById('m-item').style.background = m==='item'?'var(--grad)':'';
+      document.getElementById('m-cat').className = `px-2.5 py-1 rounded-lg text-[11px] font-bold ${m==='cat'?'text-white':'gold-pill'}`;
+      document.getElementById('m-cat').style.background = m==='cat'?'var(--grad)':'';
+      document.getElementById('p-item').classList.toggle('hidden', m!=='item');
+      document.getElementById('p-cat').classList.toggle('hidden', m!=='cat');
+    }
+
+    function quickAdd(ev, cid) { ev.stopPropagation(); setAddMode('item'); toggleDrawer(true); document.getElementById('sel-cat').value = cid; }
+
+    function addItem() {
+      const inp = document.getElementById('inp-item'), text = inp.value.trim();
+      if (!text) return inp.focus();
+      const cat = document.getElementById('sel-cat').value, tag = document.getElementById('sel-tag').value;
+      db.items[person].push({ id:`${person}_${Date.now()}_${Math.random().toString(36).slice(2,5)}`, cat, text, tag, checked:false });
+      expanded[person][cat] = true; inp.value = ''; document.getElementById('sel-tag').value = '';
+      toggleDrawer(false); save(); render();
+    }
+
+    function addCat() {
+      const inp = document.getElementById('inp-cat'), name = inp.value.trim();
+      if (!name) return inp.focus();
+      const emoji = document.getElementById('sel-emoji').value, id = `c_${Date.now()}`;
+      db.cats[person].push({ id, name, emoji, full:name });
+      expanded[person][id] = true; inp.value = ''; fillCats(); document.getElementById('sel-cat').value = id;
+      setAddMode('item'); save(); render();
+    }
+
+    function delItem(id) {
+      const arr = db.items[person], idx = arr.findIndex(x => x.id === id);
+      if (idx < 0) return;
+      const [item] = arr.splice(idx, 1);
+      lastDel = { type:'item', person, item, idx };
+      save(); render(); showToast(`已刪除「${item.text}」`);
+    }
+
+    function delCat(ev, cid) {
+      ev.stopPropagation();
+      const carr = db.cats[person], cidx = carr.findIndex(c => c.id === cid);
+      if (cidx < 0) return;
+      const [cat] = carr.splice(cidx, 1);
+      const removed = db.items[person].filter(i => i.cat === cid);
+      db.items[person] = db.items[person].filter(i => i.cat !== cid);
+      if (catFilter === cid) catFilter = 'all';
+      lastDel = { type:'cat', person, cat, cidx, removed };
+      fillCats(); save(); render(); showToast(`已刪除大項「${cat.full}」`);
+    }
+
+    function undoDelete() {
+      if (!lastDel) return;
+      if (lastDel.type === 'item') db.items[lastDel.person].splice(lastDel.idx, 0, lastDel.item);
+      else { db.cats[lastDel.person].splice(lastDel.cidx, 0, lastDel.cat); db.items[lastDel.person].push(...lastDel.removed); }
+      lastDel = null; clearTimeout(toastTimer);
+      document.getElementById('toast').classList.add('opacity-0','pointer-events-none','translate-y-3');
+      fillCats(); save(); render();
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toast-txt').textContent = msg;
+      t.classList.remove('opacity-0','pointer-events-none','translate-y-3');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add('opacity-0','pointer-events-none','translate-y-3'), 4000);
+    }
+
+    function toggleChk(id) {
+      const it = db.items[person].find(x => x.id === id);
+      if (!it) return; it.checked = !it.checked; save(); render();
+    }
+
+    function toggleUnpacked() {
+      unpackedOnly = !unpackedOnly;
+      const b = document.getElementById('btn-unpacked');
+      b.style.background = unpackedOnly ? 'var(--grad)' : '#fff';
+      b.style.color = unpackedOnly ? '#fff' : 'var(--ink)';
+      render();
+    }
+
+    function setQuery(v) {
+      q = v.trim().toLowerCase();
+      document.getElementById('q-input').value = v;
+      document.getElementById('q-clr').classList.toggle('hidden', !q);
+      render();
+    }
+
+    function toggleEdit() {
+      editMode = !editMode;
+      const b = document.getElementById('btn-edit');
+      b.textContent = editMode ? '完成' : '編輯';
+      b.style.background = editMode ? 'var(--grad)' : 'transparent';
+      b.style.color = editMode ? '#fff' : 'var(--ink)';
+      render();
+    }
+
+    function toggleExp(cid) { expanded[person][cid] = !expanded[person][cid]; render(); }
+    function toggleAllExpand() {
+      const openAll = !db.cats[person].every(c => expanded[person][c.id]);
+      db.cats[person].forEach(c => expanded[person][c.id] = openAll);
+      render();
+    }
+    function pickCat(cid) { catFilter = cid; if (cid !== 'all') expanded[person][cid] = true; render(); scrollTo({top:0,behavior:'smooth'}); }
+
+    function render() {
+      const xAll = db.items.xuan, aAll = db.items.ayigu;
+      const xDone = xAll.filter(i=>i.checked).length, aDone = aAll.filter(i=>i.checked).length;
+      const gTot = xAll.length + aAll.length, gDone = xDone + aDone;
+      const gPct = gTot ? Math.round(gDone / gTot * 100) : 0;
+      document.getElementById('grand-txt').textContent = `合計 ${gDone}/${gTot} (${gPct}%)`;
+      document.getElementById('grand-bar').style.width = `${gPct}%`;
+      document.getElementById('b-xuan').textContent = `${xDone}/${xAll.length}`;
+      document.getElementById('b-ayigu').textContent = `${aDone}/${aAll.length}`;
+
+      const curItems = person==='xuan'?xAll:aAll, curDone = person==='xuan'?xDone:aDone;
+      const pPct = curItems.length ? Math.round(curDone / curItems.length * 100) : 0;
+      document.getElementById('p-stat').textContent = `${person==='xuan'?'🌺 璇璇':'🌿 啊依咕'}：已完成 ${curDone} / ${curItems.length} 項 (${pPct}%)`;
+      const ban = document.getElementById('done-banner');
+      ban.classList.toggle('hidden', !(curItems.length && curDone === curItems.length));
+      ban.textContent = `✨ 打包完成！${person==='xuan'?'🌺 璇璇':'🌿 啊依咕'}的物品都準備好囉！`;
+
+      const allOpen = db.cats[person].length && db.cats[person].every(c => expanded[person][c.id]);
+      document.getElementById('btn-exp-all').textContent = allOpen ? '收合全部大項' : '展開全部大項';
+
+      const navList = [{id:'all',name:'全部',emoji:'🦋'}, ...db.cats[person]];
+      document.getElementById('nav-scroll').innerHTML = navList.map(c => {
+        const list = c.id==='all' ? curItems : curItems.filter(i=>i.cat===c.id);
+        const rem = list.filter(i=>!i.checked).length, active = catFilter===c.id;
+        return `<button onclick="pickCat('${c.id}')" class="shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold border" style="${active?'background:var(--grad);color:#fff;border-color:transparent':'background:var(--soft);border-color:var(--border)'}">
+          <span>${c.emoji}</span><span>${esc(c.name)}</span>
+          <span class="text-[10px] px-1.5 rounded-full ${active?'bg-white/25':(list.length&&!rem?'done-glow':'gold-pill')}">${list.length&&!rem?'★':rem}</span>
+        </button>`;
+      }).join('');
+
+      const cats = catFilter==='all' ? db.cats[person] : db.cats[person].filter(c=>c.id===catFilter);
+      let html = '', shown = 0;
+      cats.forEach(c => {
+        const cItems = curItems.filter(i=>i.cat===c.id), cDone = cItems.filter(i=>i.checked).length;
+        const filt = cItems.filter(i => (!unpackedOnly||!i.checked) && (!q || i.text.toLowerCase().includes(q) || (i.tag&&i.tag.toLowerCase().includes(q))));
+        shown += filt.length;
+        if (!filt.length && (unpackedOnly || q)) return;
+        const isOpen = !!(expanded[person][c.id] || q || unpackedOnly);
+        html += `<section class="card ${isOpen?'open':''}">
+          <div onclick="toggleExp('${c.id}')" class="flex items-center justify-between px-3.5 py-3 cursor-pointer ${isOpen?'border-b':''}" style="border-color:var(--border);background:${isOpen?'var(--soft)':'transparent'}">
+            <div class="flex items-center gap-2 min-w-0">
+              <span>${c.emoji}</span><h2 class="text-[14px] font-bold truncate">${esc(c.full)}</h2>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${cItems.length&&cDone===cItems.length?'done-glow':'gold-pill'}">${cItems.length&&cDone===cItems.length?'★ 完成':`${cDone}/${cItems.length}`}</span>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button onclick="quickAdd(event,'${c.id}')" class="w-7 h-7 rounded-full text-sm font-bold" style="color:var(--accent)">＋</button>
+              ${editMode ? `<button onclick="delCat(event,'${c.id}')" class="w-7 h-7 rounded-full text-xs font-bold" style="background:#FCE4EC;color:#AD1457">×</button>` : `<span class="chev text-xs px-1" style="color:var(--muted)">▼</span>`}
+            </div>
+          </div>
+          ${isOpen ? `<div class="divide-y" style="border-color:var(--soft)">${filt.length ? filt.map(i => `
+            <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 ${i.checked?'checked':''}">
+              <div onclick="toggleChk('${i.id}')" class="flex-1 min-w-0 flex items-start gap-2.5 cursor-pointer">
+                <div class="box w-5 h-5 rounded-md flex items-center justify-center text-white text-xs font-bold shrink-0 mt-0.5">${i.checked?'✓':''}</div>
+                <div class="flex-1 min-w-0 flex flex-wrap items-center gap-1.5">
+                  <span class="lbl text-[14px] break-words">${esc(i.text)}</span>
+                  ${i.tag ? `<span class="tag ${tagCls(i.tag)}">${esc(i.tag)}</span>` : ''}
+                </div>
+              </div>
+              ${editMode ? `<button onclick="delItem('${i.id}')" class="w-7 h-7 rounded-full text-xs font-bold shrink-0" style="background:#FCE4EC;color:#AD1457">×</button>` : ''}
+            </div>`).join('') : `<div class="py-5 text-center text-xs" style="color:var(--muted)">尚無項目，點「＋」可新增</div>`}</div>` : ''}
+        </section>`;
+      });
+      if (!shown && (unpackedOnly || q)) html = `<div class="card p-8 text-center text-xs" style="color:var(--sub)">${unpackedOnly&&!q?'這區已全部打包完成！':'找不到符合的物品'}</div>`;
+      document.getElementById('list-wrap').innerHTML = html;
+    }
+
+    function askAction(act) {
+      modalAct = act;
+      const who = person==='xuan' ? '【🌺 璇璇】' : '【🌿 啊依咕の清單】';
+      document.getElementById('m-title').textContent = act==='reset' ? `重置 ${who} 勾選？` : `恢復 ${who} 預設項目？`;
+      document.getElementById('m-desc').textContent = act==='reset' ? '將目前分頁恢復為未勾選（保留自訂增減）。' : '還原目前分頁的預設大項與物品（不影響另一人）。';
+      const m = document.getElementById('modal'); m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeModal() { modalAct = null; const m = document.getElementById('modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+    document.getElementById('m-ok').onclick = () => {
+      if (modalAct === 'reset') db.items[person].forEach(i => i.checked = false);
+      else if (modalAct === 'restore') { db.cats[person] = structuredClone(DEF_CATS[person]); db.items[person] = structuredClone(DEF_ITEMS[person]); expanded[person] = {}; catFilter = 'all'; fillCats(); }
+      save(); render(); closeModal();
+    };
+    document.getElementById('inp-item').onkeypress = e => { if (e.key === 'Enter') addItem(); };
+    document.getElementById('inp-cat').onkeypress = e => { if (e.key === 'Enter') addCat(); };
+    onload = () => { load(); fillCats(); render(); };
+  </script>
 </body>
 </html>
+```[cite: 17]
+
+### 上傳與驗證方式
+
+1. 將 `行李.png` 檔案上傳至與 `index.html` 相同的 GitHub 儲存庫路徑（例如 `chenyahen/CheckList/行李.png`），並更新 `index.html` 後等待約 1 分鐘讓 GitHub Pages 完成部署[cite: 17]。
+2. 在手機瀏覽器直接開啟 `https://<您的帳號>.github.io/CheckList/行李.png` 確認圖片能正常顯示，接著開啟清單頁面並按「加入主畫面」，驗證主畫面圖示是否顯示該行李箱圖片[cite: 17]。
+
+<ElicitationsGroup message="如果圖示或精簡版使用上有需要調整：">
+  <Elicitation label="圖片放不同資料夾" query="如果我把 行李.png 放在子資料夾裡，index.html 的路徑要怎麼改？"/>
+  <Elicitation label="主畫面圖示沒更新" query="我把 行李.png 上傳後，手機主畫面還是顯示舊圖示或空白怎麼辦？"/>
+  <Elicitation label="再精簡一次" query="這個版本還可以再精簡嗎？我想保留哪些功能？"/>
+</ElicitationsGroup>
