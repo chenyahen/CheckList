@@ -3,52 +3,61 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>🧳 旅遊行李確認清單</title>
+    <title>🦋 魔法滿屋・雙人行李確認清單</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
     <style>
-        /* 主題色彩變數：淡雅黃、綠、黑介面（預設【👩🏻 璇璇】鼠尾草綠 × 奶油淡黃 × 炭黑） */
+        /* 《魔法滿屋》Encanto 鮮豔主題色彩：預設【👩🏻 璇璇】洋紅紫 × 陽光金黃 × 暖米底 */
         :root {
-            --bg-main: #FAF8F2;
-            --bg-header: rgba(250, 248, 242, 0.96);
+            --bg-main: #FFF8E7;
+            --bg-header: rgba(255, 248, 231, 0.95);
             --bg-card: #FFFFFF;
-            --bg-soft: #F3F0E4;
-            --text-main: #222523;
-            --text-sub: #575E59;
-            --text-muted: #8E9590;
-            --accent: #5C8368;
-            --accent-dark: #43644E;
-            --accent-light: #EAF2EC;
-            --accent-border: #C4D7C9;
-            --yellow-soft: #F5E8B8;
-            --yellow-accent: #C7A43B;
-            --yellow-text: #3B341C;
-            --border-color: #E5E1D3;
-            --shadow-card: 0 3px 12px rgba(34, 37, 35, 0.045);
-            --shadow-nav: 0 -4px 18px rgba(34, 37, 35, 0.08);
+            --bg-soft: #FFF0F6;
+            --text-main: #2A1624;
+            --text-sub: #5E3A52;
+            --text-muted: #9A788E;
+            --accent: #D81B60;
+            --accent-dark: #AD1457;
+            --accent-secondary: #1E88E5;
+            --accent-light: #FCE4EC;
+            --accent-border: #F48FB1;
+            --gold: #FFB300;
+            --gold-bright: #FFD54F;
+            --gold-soft: #FFF4CC;
+            --gold-text: #4A3200;
+            --emerald: #00897B;
+            --coral: #F4511E;
+            --magic-grad: linear-gradient(135deg, #D81B60 0%, #F4511E 52%, #FFB300 100%);
+            --rainbow-grad: linear-gradient(90deg, #D81B60 0%, #F4511E 28%, #FFB300 56%, #00897B 80%, #1E88E5 100%);
+            --border-color: #F6C6D8;
+            --shadow-card: 0 6px 18px rgba(216, 27, 96, 0.08), 0 0 0 1px rgba(255, 179, 0, 0.22);
+            --shadow-nav: 0 -6px 22px rgba(42, 22, 36, 0.12);
         }
 
-        /* 切換為【👶🏻 啊依咕の清單】淡雅暖鵝黃 × 嫩葉綠 × 炭黑 */
+        /* 切換為【👶🏻 啊依咕の清單】翡翠綠 × 寶石藍 × 陽光金黃 */
         body.theme-ayigu {
-            --bg-main: #FCF9EE;
-            --bg-header: rgba(252, 249, 238, 0.96);
+            --bg-main: #F4FBF8;
+            --bg-header: rgba(244, 251, 248, 0.95);
             --bg-card: #FFFFFF;
-            --bg-soft: #F6F0D8;
-            --text-main: #232421;
-            --text-sub: #5B5D54;
-            --text-muted: #929489;
-            --accent: #6E8F63;
-            --accent-dark: #526E49;
-            --accent-light: #EDF4EA;
-            --accent-border: #C9DBC3;
-            --yellow-soft: #F7E5A8;
-            --yellow-accent: #B89328;
-            --yellow-text: #362E14;
-            --border-color: #E7E0C8;
-            --shadow-card: 0 3px 12px rgba(35, 36, 33, 0.045);
-            --shadow-nav: 0 -4px 18px rgba(35, 36, 33, 0.08);
+            --bg-soft: #E6F5F1;
+            --text-main: #132A28;
+            --text-sub: #2F5854;
+            --text-muted: #6C8F8B;
+            --accent: #00897B;
+            --accent-dark: #00695C;
+            --accent-secondary: #1E88E5;
+            --accent-light: #E0F2F1;
+            --accent-border: #80CBC4;
+            --gold: #FFB300;
+            --gold-bright: #FFE082;
+            --gold-soft: #FFF6D6;
+            --gold-text: #4A3200;
+            --magic-grad: linear-gradient(135deg, #00897B 0%, #1E88E5 55%, #FFB300 100%);
+            --border-color: #B2DFDB;
+            --shadow-card: 0 6px 18px rgba(0, 137, 123, 0.09), 0 0 0 1px rgba(255, 179, 0, 0.25);
+            --shadow-nav: 0 -6px 22px rgba(19, 42, 40, 0.12);
         }
 
         * {
@@ -60,22 +69,64 @@
             font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
             background-color: var(--bg-main);
             color: var(--text-main);
-            padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px));
-            transition: background-color 0.25s ease;
+            padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px));
+            transition: background-color 0.3s ease, color 0.3s ease;
             overflow-x: hidden;
+            position: relative;
+        }
+
+        /* 魔法屋背景光暈與蝴蝶花紋裝飾 */
+        body::before {
+            content: "🦋  🌺  ✨  🌼  🦋";
+            position: fixed;
+            top: 72px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 13px;
+            letter-spacing: 14px;
+            opacity: 0.18;
+            pointer-events: none;
+            z-index: 0;
+            white-space: nowrap;
+        }
+
+        .font-magic {
+            font-family: 'Fredoka', 'Noto Sans TC', sans-serif;
         }
 
         .glass-header {
             background: var(--bg-header);
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
-            border-bottom: 1px solid var(--border-color);
+            border-bottom: 2px solid var(--accent-border);
+            box-shadow: 0 4px 16px rgba(255, 179, 0, 0.14);
+            position: sticky;
+            top: 0;
+            z-index: 40;
         }
 
-        .theme-card {
+        /* 哥倫比亞民俗編織飾帶與金色微光卡片 */
+        .magic-card {
             background-color: var(--bg-card);
-            border: 1px solid var(--border-color);
+            border: 1.5px solid var(--border-color);
             box-shadow: var(--shadow-card);
+            position: relative;
+        }
+
+        .magic-card::before {
+            content: "";
+            display: block;
+            height: 4px;
+            width: 100%;
+            background: repeating-linear-gradient(
+                90deg,
+                #D81B60 0px, #D81B60 12px,
+                #FFB300 12px, #FFB300 24px,
+                #00897B 24px, #00897B 36px,
+                #1E88E5 36px, #1E88E5 48px
+            );
+            opacity: 0.85;
         }
 
         .theme-soft {
@@ -86,20 +137,31 @@
             border-color: var(--border-color);
         }
 
-        .theme-accent-bg {
-            background-color: var(--accent);
-        }
-
         .theme-accent-light {
             background-color: var(--accent-light);
             color: var(--accent-dark);
             border-color: var(--accent-border);
         }
 
-        .theme-yellow-pill {
-            background-color: var(--yellow-soft);
-            color: var(--yellow-text);
+        .theme-gold-pill {
+            background: linear-gradient(135deg, #FFF4CC 0%, #FFE082 100%);
+            color: var(--gold-text);
+            border: 1px solid rgba(255, 179, 0, 0.45);
         }
+
+        .magic-glow-badge {
+            background: linear-gradient(135deg, #FFB300 0%, #FF8F00 100%);
+            color: #FFFFFF;
+            box-shadow: 0 0 10px rgba(255, 179, 0, 0.55);
+        }
+
+        /* 奇蹟房門色彩輪替 */
+        .door-bar-0 { border-left: 5px solid #D81B60; }
+        .door-bar-1 { border-left: 5px solid #1E88E5; }
+        .door-bar-2 { border-left: 5px solid #00897B; }
+        .door-bar-3 { border-left: 5px solid #F4511E; }
+        .door-bar-4 { border-left: 5px solid #8E24AA; }
+        .door-bar-5 { border-left: 5px solid #FFB300; }
 
         /* 隱藏橫向捲軸並隔離觸控滑動，避免連帶滑動主畫面 */
         .bottom-scroll-track {
@@ -116,44 +178,47 @@
             display: none;
         }
 
-        /* 飛航安檢小徽章（淡雅版） */
+        /* 飛航安檢小徽章（鮮豔民俗系） */
         .badge-checked {
-            background-color: #FDF3DC;
-            color: #8A5A12;
-            border: 1px solid #F3DFB0;
+            background-color: #FFF3E0;
+            color: #E65100;
+            border: 1px solid #FFB74D;
         }
         .badge-carryon {
-            background-color: #E8F2EE;
-            color: #2E5B48;
-            border: 1px solid #C5DDD3;
+            background-color: #E3F2FD;
+            color: #0D47A1;
+            border: 1px solid #64B5F6;
         }
         .badge-danger {
-            background-color: #FBEAEA;
-            color: #9E3434;
-            border: 1px solid #F0CACA;
+            background-color: #FCE4EC;
+            color: #AD1457;
+            border: 1px solid #F48FB1;
         }
         .badge-liquid {
-            background-color: #F3EFE2;
-            color: #5E5636;
-            border: 1px solid #DFD7BE;
+            background-color: #E0F2F1;
+            color: #004D40;
+            border: 1px solid #4DB6AC;
         }
 
-        /* 打勾框過渡動畫 */
+        /* 打勾框與魔法金黃光芒 */
         .check-box {
-            border: 2px solid var(--accent-border);
-            background-color: var(--bg-main);
-            transition: all 0.18s ease;
+            border: 2px solid var(--accent);
+            background-color: #FFFFFF;
+            transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
         }
         .item-checked .check-box {
-            background-color: var(--accent);
-            border-color: var(--accent);
+            background: linear-gradient(135deg, #FFB300 0%, #FF8F00 100%);
+            border-color: #FFB300;
+            box-shadow: 0 0 10px rgba(255, 179, 0, 0.7), 0 0 4px rgba(255, 213, 79, 0.9);
+            transform: scale(1.05);
         }
         .item-checked .item-label {
             text-decoration: line-through;
             color: var(--text-muted);
         }
         .item-checked {
-            opacity: 0.6;
+            opacity: 0.68;
+            background-color: rgba(255, 244, 204, 0.28);
         }
 
         /* 大項展開箭頭旋轉 */
@@ -164,10 +229,10 @@
             transform: rotate(180deg);
         }
 
-        /* 底部導覽列：加高、明確邊界與安全距離，減少誤觸網頁滑動 */
+        /* 底部導覽列：加高、明確邊界與安全距離 */
         .bottom-bar {
             background: var(--bg-card);
-            border-top: 1.5px solid var(--border-color);
+            border-top: 2px solid var(--accent-border);
             box-shadow: var(--shadow-nav);
             padding-top: 10px;
             padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
@@ -178,36 +243,36 @@
 <body>
 
     <!-- 頂部固定導覽區 -->
-    <header class="glass-header sticky top-0 z-40 pt-3 pb-2.5">
-        <div class="max-w-lg mx-auto px-3.5">
+    <header class="glass-header pt-3 pb-2.5">
+        <div class="max-w-lg mx-auto px-3.5 relative z-10">
             
             <!-- 標題與兩人合計總進度 -->
             <div class="flex items-center justify-between gap-2 mb-2.5">
                 <div class="flex items-center gap-2 min-w-0">
-                    <div id="header-icon" class="w-8 h-8 rounded-xl flex items-center justify-center text-base shadow-sm shrink-0" style="background-color: var(--text-main); color: #FAF8F2;">🧳</div>
+                    <div id="header-icon" class="w-9 h-9 rounded-2xl flex items-center justify-center text-lg text-white shrink-0" style="background: var(--magic-grad); box-shadow: 0 0 12px rgba(255, 179, 0, 0.45);">🦋</div>
                     <div class="min-w-0">
-                        <h1 class="text-[15px] font-bold leading-tight truncate" style="color: var(--text-main);">🧳 旅遊行李確認清單</h1>
-                        <p class="text-[11px] truncate" style="color: var(--text-sub);">點選大項展開確認・進度自動儲存</p>
+                        <h1 class="font-magic text-[15px] font-bold leading-tight truncate" style="color: var(--text-main);">✨ 魔法滿屋・行李確認清單</h1>
+                        <p class="text-[11px] truncate" style="color: var(--text-sub);">🌺 奇蹟房門收合確認・進度自動儲存 🌼</p>
                     </div>
                 </div>
 
-                <!-- 兩人合計進度條 -->
+                <!-- 兩人合計魔法漸層進度條 -->
                 <div class="text-right shrink-0 w-28">
-                    <div id="grand-progress-text" class="text-[11px] font-bold mb-1" style="color: var(--text-sub);">合計 0/133 (0%)</div>
-                    <div class="w-full h-1.5 rounded-full overflow-hidden theme-soft border theme-border">
-                        <div id="grand-progress-bar" class="h-full rounded-full transition-all duration-300" style="width: 0%; background-color: var(--accent);"></div>
+                    <div id="grand-progress-text" class="text-[11px] font-bold mb-1" style="color: var(--text-main);">合計 0/133 (0%)</div>
+                    <div class="w-full h-2 rounded-full overflow-hidden theme-soft border theme-border p-0.5">
+                        <div id="grand-progress-bar" class="h-full rounded-full transition-all duration-300" style="width: 0%; background: var(--rainbow-grad); box-shadow: 0 0 8px rgba(255, 179, 0, 0.55);"></div>
                     </div>
                 </div>
             </div>
 
-            <!-- 雙人員獨立分頁切換按鈕（淡雅綠 × 淡雅黃 × 炭黑） -->
+            <!-- 雙人員獨立分頁切換按鈕 -->
             <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl theme-soft border theme-border mb-2">
-                <button id="tab-xuan" onclick="switchPerson('xuan')" class="flex items-center justify-between px-3 py-1.5 rounded-xl text-[13px] font-bold transition-all shadow-sm" style="background-color: var(--accent); color: #FFFFFF;">
-                    <span>👩🏻 璇璇</span>
-                    <span id="badge-xuan" class="text-[11px] px-2 py-0.5 rounded-full bg-white/20 text-white">0/91</span>
+                <button id="tab-xuan" onclick="switchPerson('xuan')" class="flex items-center justify-between px-3 py-1.5 rounded-xl text-[13px] font-bold transition-all shadow-sm" style="background: linear-gradient(135deg, #D81B60 0%, #F4511E 100%); color: #FFFFFF; box-shadow: 0 0 10px rgba(216, 27, 96, 0.35);">
+                    <span>🌺 璇璇</span>
+                    <span id="badge-xuan" class="text-[11px] px-2 py-0.5 rounded-full bg-white/25 text-white">0/91</span>
                 </button>
                 <button id="tab-ayigu" onclick="switchPerson('ayigu')" class="flex items-center justify-between px-3 py-1.5 rounded-xl text-[13px] font-bold transition-all" style="color: var(--text-sub);">
-                    <span>👶🏻 啊依咕の清單</span>
+                    <span>🌿 啊依咕の清單</span>
                     <span id="badge-ayigu" class="text-[11px] px-2 py-0.5 rounded-full theme-card" style="color: var(--text-sub);">0/42</span>
                 </button>
             </div>
@@ -216,78 +281,80 @@
             <div class="flex items-center gap-1.5">
                 <div class="relative flex-1 min-w-0">
                     <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs pointer-events-none" style="color: var(--text-muted);">🔍</span>
-                    <input type="text" id="search-input" oninput="handleSearch(this.value)" placeholder="搜尋物品..." class="w-full h-8 pl-7 pr-6 rounded-xl text-xs theme-card outline-none" style="color: var(--text-main);">
+                    <input type="text" id="search-input" oninput="handleSearch(this.value)" placeholder="搜尋物品..." class="w-full h-8 pl-7 pr-6 rounded-xl text-xs bg-white border theme-border outline-none" style="color: var(--text-main);">
                     <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-xs" style="color: var(--text-muted);">✕</button>
                 </div>
 
-                <button id="unpacked-btn" onclick="toggleUnpacked()" class="h-8 px-2.5 rounded-xl text-[11px] font-bold theme-card whitespace-nowrap transition-all shrink-0" style="color: var(--text-sub);">
+                <button id="unpacked-btn" onclick="toggleUnpacked()" class="h-8 px-2.5 rounded-xl text-[11px] font-bold bg-white border theme-border whitespace-nowrap transition-all shrink-0" style="color: var(--text-main);">
                     未打包
                 </button>
 
-                <button id="toggle-add-btn" onclick="toggleAddDrawer()" class="h-8 px-2.5 rounded-xl text-[11px] font-bold theme-accent-light border whitespace-nowrap transition-all shrink-0">
+                <button id="toggle-add-btn" onclick="toggleAddDrawer()" class="h-8 px-2.5 rounded-xl text-[11px] font-bold theme-gold-pill whitespace-nowrap transition-all shrink-0">
                     ＋ 新增
                 </button>
 
-                <button id="edit-mode-btn" onclick="toggleEditMode()" class="h-8 px-2 rounded-xl text-[11px] font-bold whitespace-nowrap transition-all shrink-0" style="color: var(--text-sub);">
+                <button id="edit-mode-btn" onclick="toggleEditMode()" class="h-8 px-2 rounded-xl text-[11px] font-bold whitespace-nowrap transition-all shrink-0" style="color: var(--text-main);">
                     編輯
                 </button>
             </div>
 
             <!-- 可收合的輕量新增面板（支援切換「新增物品」與「新增大項」） -->
-            <div id="add-drawer" class="hidden mt-2 p-2.5 rounded-2xl theme-card">
-                <!-- 模式切換小頁籤 -->
-                <div class="flex items-center justify-between mb-2 pb-1.5 border-b theme-border">
-                    <div class="flex items-center gap-1.5">
-                        <button id="add-mode-item-btn" onclick="setAddMode('item')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all" style="background-color: var(--accent); color: #FFFFFF;">
-                            新增物品
-                        </button>
-                        <button id="add-mode-cat-btn" onclick="setAddMode('category')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all theme-soft" style="color: var(--text-sub);">
-                            新增大項
-                        </button>
+            <div id="add-drawer" class="hidden mt-2 rounded-2xl magic-card overflow-hidden">
+                <div class="p-2.5">
+                    <div class="flex items-center justify-between mb-2 pb-1.5 border-b theme-border">
+                        <div class="flex items-center gap-1.5">
+                            <button id="add-mode-item-btn" onclick="setAddMode('item')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all" style="background: var(--magic-grad); color: #FFFFFF;">
+                                新增物品
+                            </button>
+                            <button id="add-mode-cat-btn" onclick="setAddMode('category')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all theme-gold-pill">
+                                新增大項
+                            </button>
+                        </div>
+                        <button onclick="toggleAddDrawer(false)" class="px-1.5 py-0.5 rounded-lg text-xs" style="color: var(--text-muted);" title="收起">✕</button>
                     </div>
-                    <button onclick="toggleAddDrawer(false)" class="px-1.5 py-0.5 rounded-lg text-xs" style="color: var(--text-muted);" title="收起">✕</button>
-                </div>
 
-                <!-- 1. 新增物品表單 -->
-                <div id="add-item-panel">
-                    <div class="flex items-center gap-1.5 mb-1.5">
-                        <select id="add-cat-select" aria-label="選擇大項" class="flex-1 h-8 px-2 rounded-xl text-xs theme-soft border theme-border outline-none" style="color: var(--text-main);"></select>
-                        <select id="add-tag-select" aria-label="提醒標籤" class="w-28 h-8 px-2 rounded-xl text-xs theme-soft border theme-border outline-none shrink-0" style="color: var(--text-main);">
-                            <option value="">無標籤</option>
-                            <option value="須託運">✈️ 須託運</option>
-                            <option value="須隨身手提">🎒 須隨身手提</option>
-                            <option value="限帶2個/禁用充">⚠️ 限帶2個/禁用充</option>
-                            <option value="液體限制">💧 液體限制</option>
-                        </select>
+                    <!-- 1. 新增物品表單 -->
+                    <div id="add-item-panel">
+                        <div class="flex items-center gap-1.5 mb-1.5">
+                            <select id="add-cat-select" aria-label="選擇大項" class="flex-1 h-8 px-2 rounded-xl text-xs theme-soft border theme-border outline-none" style="color: var(--text-main);"></select>
+                            <select id="add-tag-select" aria-label="提醒標籤" class="w-28 h-8 px-2 rounded-xl text-xs theme-soft border theme-border outline-none shrink-0" style="color: var(--text-main);">
+                                <option value="">無標籤</option>
+                                <option value="須託運">✈️ 須託運</option>
+                                <option value="須隨身手提">🎒 須隨身手提</option>
+                                <option value="限帶2個/禁用充">⚠️ 限帶2個/禁用充</option>
+                                <option value="液體限制">💧 液體限制</option>
+                            </select>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <input type="text" id="add-name-input" placeholder="輸入新物品名稱..." class="flex-1 min-w-0 h-8 px-2.5 rounded-xl text-xs theme-soft border theme-border outline-none" style="color: var(--text-main);">
+                            <button onclick="addNewItem()" class="h-8 px-3.5 rounded-xl text-xs font-bold text-white shadow-sm whitespace-nowrap shrink-0" style="background: var(--magic-grad);">
+                                加入
+                            </button>
+                        </div>
                     </div>
-                    <div class="flex items-center gap-1.5">
-                        <input type="text" id="add-name-input" placeholder="輸入新物品名稱..." class="flex-1 min-w-0 h-8 px-2.5 rounded-xl text-xs theme-soft border theme-border outline-none" style="color: var(--text-main);">
-                        <button onclick="addNewItem()" class="h-8 px-3.5 rounded-xl text-xs font-bold text-white shadow-sm whitespace-nowrap shrink-0" style="background-color: var(--accent);">
-                            加入
-                        </button>
-                    </div>
-                </div>
 
-                <!-- 2. 新增自訂大項（分類）表單 -->
-                <div id="add-cat-panel" class="hidden">
-                    <div class="flex items-center gap-1.5">
-                        <select id="new-cat-emoji" aria-label="選擇圖示" class="w-16 h-8 px-1.5 rounded-xl text-sm theme-soft border theme-border outline-none text-center shrink-0">
-                            <option value="📦">📦</option>
-                            <option value="💤">💤</option>
-                            <option value="🧸">🧸</option>
-                            <option value="🎒">🎒</option>
-                            <option value="📄">📄</option>
-                            <option value="🍱">🍱</option>
-                            <option value="📷">📷</option>
-                            <option value="🎁">🎁</option>
-                            <option value="🧼">🧼</option>
-                            <option value="👟">👟</option>
-                            <option value="🌿">🌿</option>
-                        </select>
-                        <input type="text" id="new-cat-name" placeholder="輸入新大項名稱（如：證件、伴手禮）" class="flex-1 min-w-0 h-8 px-2.5 rounded-xl text-xs theme-soft border theme-border outline-none" style="color: var(--text-main);">
-                        <button onclick="addNewCategory()" class="h-8 px-3.5 rounded-xl text-xs font-bold shadow-sm whitespace-nowrap shrink-0" style="background-color: var(--yellow-soft); color: var(--yellow-text); border: 1px solid var(--border-color);">
-                            建立大項
-                        </button>
+                    <!-- 2. 新增自訂大項（分類）表單 -->
+                    <div id="add-cat-panel" class="hidden">
+                        <div class="flex items-center gap-1.5">
+                            <select id="new-cat-emoji" aria-label="選擇圖示" class="w-16 h-8 px-1.5 rounded-xl text-sm theme-soft border theme-border outline-none text-center shrink-0">
+                                <option value="🦋">🦋</option>
+                                <option value="🌺">🌺</option>
+                                <option value="✨">✨</option>
+                                <option value="💤">💤</option>
+                                <option value="🧸">🧸</option>
+                                <option value="🎒">🎒</option>
+                                <option value="📄">📄</option>
+                                <option value="🍱">🍱</option>
+                                <option value="📷">📷</option>
+                                <option value="🎁">🎁</option>
+                                <option value="🧼">🧼</option>
+                                <option value="👟">👟</option>
+                            </select>
+                            <input type="text" id="new-cat-name" placeholder="輸入新大項名稱（如：證件、伴手禮）" class="flex-1 min-w-0 h-8 px-2.5 rounded-xl text-xs theme-soft border theme-border outline-none" style="color: var(--text-main);">
+                            <button onclick="addNewCategory()" class="h-8 px-3.5 rounded-xl text-xs font-bold shadow-sm whitespace-nowrap shrink-0 theme-gold-pill">
+                                建立大項
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -296,21 +363,21 @@
     </header>
 
     <!-- 主內容區：分類清單卡片 -->
-    <main class="max-w-lg mx-auto px-3.5 pt-3">
+    <main class="max-w-lg mx-auto px-3.5 pt-3 relative z-10">
         
         <!-- 當前人員進度與一鍵全部展開/收合控制列 -->
-        <div class="flex items-center justify-between text-[11px] font-bold mb-2.5 px-1" style="color: var(--text-sub);">
-            <span id="person-progress-stat">已完成 0 / 91 項 (0%)</span>
-            <button id="expand-all-btn" onclick="toggleExpandAll()" class="px-2 py-0.5 rounded-lg theme-soft border theme-border text-[11px]" style="color: var(--text-main);">
+        <div class="flex items-center justify-between text-[11px] font-bold mb-2.5 px-1" style="color: var(--text-main);">
+            <span id="person-progress-stat">🌺 璇璇：已完成 0 / 91 項 (0%)</span>
+            <button id="expand-all-btn" onclick="toggleExpandAll()" class="px-2.5 py-1 rounded-xl theme-gold-pill text-[11px] font-bold">
                 展開全部大項
             </button>
         </div>
 
         <!-- 全部完成慶祝橫幅 -->
-        <div id="all-done-banner" class="hidden mb-3 p-3 rounded-2xl text-center text-xs font-bold theme-accent-light border"></div>
+        <div id="all-done-banner" class="hidden mb-3 p-3 rounded-2xl text-center text-xs font-bold magic-glow-badge"></div>
 
         <!-- 分類卡片列表 -->
-        <div id="categories-container" class="space-y-2.5"></div>
+        <div id="categories-container" class="space-y-3"></div>
 
         <!-- 頁面最下方低調輔助文字按鈕 -->
         <div class="mt-6 mb-2 flex items-center justify-center gap-4 text-[11px]" style="color: var(--text-muted);">
@@ -333,31 +400,33 @@
     </nav>
 
     <!-- 刪除項目或大項後的 4 秒防誤刪 Toast 提示列 -->
-    <div id="undo-toast" class="fixed left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 px-3.5 py-2 rounded-2xl text-xs text-white shadow-lg transition-all duration-200 opacity-0 pointer-events-none translate-y-3" style="bottom: calc(82px + env(safe-area-inset-bottom, 0px)); background-color: #222523; max-width: calc(100vw - 28px);">
+    <div id="undo-toast" class="fixed left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 px-3.5 py-2 rounded-2xl text-xs text-white shadow-lg transition-all duration-200 opacity-0 pointer-events-none translate-y-3" style="bottom: calc(86px + env(safe-area-inset-bottom, 0px)); background-color: #2A1624; border: 1px solid #FFB300; max-width: calc(100vw - 28px);">
         <span id="undo-toast-msg" class="truncate">已刪除項目</span>
-        <button onclick="undoLastDelete()" class="px-2.5 py-1 rounded-lg font-bold text-[11px] shrink-0" style="background-color: #F5E8B8; color: #222523;">
+        <button onclick="undoLastDelete()" class="px-2.5 py-1 rounded-lg font-bold text-[11px] shrink-0" style="background-color: #FFB300; color: #2A1624;">
             復原
         </button>
     </div>
 
     <!-- 二次確認視窗 Modal -->
-    <div id="confirm-modal" class="hidden fixed inset-0 z-50 items-center justify-center p-4" style="background-color: rgba(34, 37, 35, 0.42); backdrop-filter: blur(2px);">
-        <div class="w-full max-w-xs rounded-3xl bg-white p-5 text-center shadow-xl border" style="border-color: var(--border-color);">
-            <h3 id="modal-title" class="text-[15px] font-bold mb-1.5" style="color: #222523;">確認操作</h3>
-            <p id="modal-desc" class="text-xs leading-relaxed mb-4" style="color: #575E59;">確定要執行嗎？</p>
-            <div class="flex gap-2">
-                <button onclick="closeConfirmModal()" class="flex-1 h-9 rounded-xl text-xs font-bold" style="background-color: #F3F0E4; color: #575E59;">
-                    取消
-                </button>
-                <button id="modal-confirm-btn" class="flex-1 h-9 rounded-xl text-xs font-bold text-white" style="background-color: var(--accent);">
-                    確定
-                </button>
+    <div id="confirm-modal" class="hidden fixed inset-0 z-50 items-center justify-center p-4" style="background-color: rgba(42, 22, 36, 0.48); backdrop-filter: blur(2px);">
+        <div class="w-full max-w-xs rounded-3xl magic-card overflow-hidden text-center shadow-xl">
+            <div class="p-5">
+                <h3 id="modal-title" class="font-magic text-[15px] font-bold mb-1.5" style="color: var(--text-main);">確認操作</h3>
+                <p id="modal-desc" class="text-xs leading-relaxed mb-4" style="color: var(--text-sub);">確定要執行嗎？</p>
+                <div class="flex gap-2">
+                    <button onclick="closeConfirmModal()" class="flex-1 h-9 rounded-xl text-xs font-bold theme-soft border theme-border" style="color: var(--text-main);">
+                        取消
+                    </button>
+                    <button id="modal-confirm-btn" class="flex-1 h-9 rounded-xl text-xs font-bold text-white" style="background: var(--magic-grad);">
+                        確定
+                    </button>
+                </div>
             </div>
         </div>
     </div>
 
     <script>
-        const STORAGE_KEY = 'dual_packing_checklist_sage_yellow_v3';
+        const STORAGE_KEY = 'dual_packing_checklist_encanto_v4';
 
         // 預設大項結構
         const DEFAULT_CATEGORIES = {
@@ -539,7 +608,6 @@
             ]
         };
 
-        // 應用狀態
         let state = {
             categories: { xuan: [], ayigu: [] },
             items: { xuan: [], ayigu: [] }
@@ -556,10 +624,11 @@
         let undoTimer = null;
         let pendingModalAction = null;
 
-        // 讀取本機儲存資料（並相容舊版資料自動合併）
         function loadState() {
             try {
-                const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('dual_packing_checklist_sage_yellow_v2');
+                const raw = localStorage.getItem(STORAGE_KEY)
+                    || localStorage.getItem('dual_packing_checklist_sage_yellow_v3')
+                    || localStorage.getItem('dual_packing_checklist_sage_yellow_v2');
                 if (raw) {
                     const parsed = JSON.parse(raw);
                     state.categories = parsed.categories && Array.isArray(parsed.categories.xuan)
@@ -569,7 +638,6 @@
                         ? parsed.items
                         : JSON.parse(JSON.stringify(DEFAULT_ITEMS));
 
-                    // 若為舊版升級，自動補上新增的「睡覺」大項與預設物品
                     if (!state.categories.ayigu.some(c => c.id === 'sleep_ayigu')) {
                         state.categories.ayigu.push({ id: 'sleep_ayigu', name: '睡覺', emoji: '💤', fullTitle: '睡覺' });
                         const sleepDefaults = DEFAULT_ITEMS.ayigu.filter(i => i.cat === 'sleep_ayigu');
@@ -599,7 +667,6 @@
             }
         }
 
-        // 切換人員分頁
         function switchPerson(person) {
             if (activePerson === person) return;
             activePerson = person;
@@ -615,31 +682,35 @@
 
             if (person === 'ayigu') {
                 document.body.classList.add('theme-ayigu');
-                document.getElementById('header-icon').textContent = '🧸';
+                document.getElementById('header-icon').textContent = '🌿';
 
-                tabAyigu.style.backgroundColor = 'var(--accent)';
+                tabAyigu.style.background = 'linear-gradient(135deg, #00897B 0%, #1E88E5 100%)';
                 tabAyigu.style.color = '#FFFFFF';
+                tabAyigu.style.boxShadow = '0 0 10px rgba(0, 137, 123, 0.35)';
                 tabAyigu.classList.add('shadow-sm');
-                badgeAyigu.style.backgroundColor = 'rgba(255,255,255,0.22)';
+                badgeAyigu.style.backgroundColor = 'rgba(255,255,255,0.25)';
                 badgeAyigu.style.color = '#FFFFFF';
 
-                tabXuan.style.backgroundColor = 'transparent';
+                tabXuan.style.background = 'transparent';
                 tabXuan.style.color = 'var(--text-sub)';
+                tabXuan.style.boxShadow = 'none';
                 tabXuan.classList.remove('shadow-sm');
                 badgeXuan.style.backgroundColor = '#FFFFFF';
                 badgeXuan.style.color = 'var(--text-sub)';
             } else {
                 document.body.classList.remove('theme-ayigu');
-                document.getElementById('header-icon').textContent = '🧳';
+                document.getElementById('header-icon').textContent = '🦋';
 
-                tabXuan.style.backgroundColor = 'var(--accent)';
+                tabXuan.style.background = 'linear-gradient(135deg, #D81B60 0%, #F4511E 100%)';
                 tabXuan.style.color = '#FFFFFF';
+                tabXuan.style.boxShadow = '0 0 10px rgba(216, 27, 96, 0.35)';
                 tabXuan.classList.add('shadow-sm');
-                badgeXuan.style.backgroundColor = 'rgba(255,255,255,0.22)';
+                badgeXuan.style.backgroundColor = 'rgba(255,255,255,0.25)';
                 badgeXuan.style.color = '#FFFFFF';
 
-                tabAyigu.style.backgroundColor = 'transparent';
+                tabAyigu.style.background = 'transparent';
                 tabAyigu.style.color = 'var(--text-sub)';
+                tabAyigu.style.boxShadow = 'none';
                 tabAyigu.classList.remove('shadow-sm');
                 badgeAyigu.style.backgroundColor = '#FFFFFF';
                 badgeAyigu.style.color = 'var(--text-sub)';
@@ -650,14 +721,12 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        // 切換單一大項展開或縮起
         function toggleCategoryExpand(catId) {
             expandedCats[activePerson][catId] = !expandedCats[activePerson][catId];
             renderCategories();
             updateExpandAllButton();
         }
 
-        // 一鍵全部展開或全部收合
         function toggleExpandAll() {
             const cats = state.categories[activePerson];
             const anyClosed = cats.some(c => !expandedCats[activePerson][c.id]);
@@ -675,7 +744,6 @@
             btn.textContent = allOpen ? '收合全部大項' : '展開全部大項';
         }
 
-        // 填充分類下拉選單
         function populateCategorySelect() {
             const select = document.getElementById('add-cat-select');
             const cats = state.categories[activePerson];
@@ -685,7 +753,6 @@
             }
         }
 
-        // 開關精簡新增小表單
         function toggleAddDrawer(forceState) {
             isAddOpen = typeof forceState === 'boolean' ? forceState : !isAddOpen;
             const drawer = document.getElementById('add-drawer');
@@ -704,7 +771,6 @@
             }
         }
 
-        // 切換「新增物品」與「新增大項」頁籤
         function setAddMode(mode) {
             addMode = mode;
             const itemBtn = document.getElementById('add-mode-item-btn');
@@ -713,25 +779,24 @@
             const catPanel = document.getElementById('add-cat-panel');
 
             if (mode === 'item') {
-                itemBtn.style.backgroundColor = 'var(--accent)';
+                itemBtn.style.background = 'var(--magic-grad)';
                 itemBtn.style.color = '#FFFFFF';
-                catBtn.style.backgroundColor = 'var(--bg-soft)';
-                catBtn.style.color = 'var(--text-sub)';
+                catBtn.style.background = 'linear-gradient(135deg, #FFF4CC 0%, #FFE082 100%)';
+                catBtn.style.color = 'var(--gold-text)';
                 itemPanel.classList.remove('hidden');
                 catPanel.classList.add('hidden');
                 document.getElementById('add-name-input').focus();
             } else {
-                catBtn.style.backgroundColor = 'var(--accent)';
+                catBtn.style.background = 'var(--magic-grad)';
                 catBtn.style.color = '#FFFFFF';
-                itemBtn.style.backgroundColor = 'var(--bg-soft)';
-                itemBtn.style.color = 'var(--text-sub)';
+                itemBtn.style.background = 'linear-gradient(135deg, #FFF4CC 0%, #FFE082 100%)';
+                itemBtn.style.color = 'var(--gold-text)';
                 catPanel.classList.remove('hidden');
                 itemPanel.classList.add('hidden');
                 document.getElementById('new-cat-name').focus();
             }
         }
 
-        // 點擊各分類標題右側極簡「＋」按鈕
         function openAddForCategory(event, catId) {
             event.stopPropagation();
             setAddMode('item');
@@ -740,7 +805,6 @@
             document.getElementById('add-name-input').focus();
         }
 
-        // 新增自訂大項（分類）
         function addNewCategory() {
             const emoji = document.getElementById('new-cat-emoji').value;
             const nameInput = document.getElementById('new-cat-name');
@@ -771,7 +835,6 @@
             renderAll();
         }
 
-        // 刪除大項（分類）
         function deleteCategory(event, catId) {
             event.stopPropagation();
             const cats = state.categories[activePerson];
@@ -800,7 +863,6 @@
             showUndoToast(`已刪除大項「${removedCat.fullTitle}」`);
         }
 
-        // 新增物品
         function addNewItem() {
             const cat = document.getElementById('add-cat-select').value;
             const nameInput = document.getElementById('add-name-input');
@@ -838,23 +900,21 @@
             renderAll();
         }
 
-        // 切換編輯（刪除）模式
         function toggleEditMode() {
             isEditMode = !isEditMode;
             const btn = document.getElementById('edit-mode-btn');
             if (isEditMode) {
                 btn.textContent = '完成';
-                btn.style.color = 'var(--accent-dark)';
-                btn.style.backgroundColor = 'var(--accent-light)';
+                btn.style.color = '#FFFFFF';
+                btn.style.background = 'var(--magic-grad)';
             } else {
                 btn.textContent = '編輯';
-                btn.style.color = 'var(--text-sub)';
-                btn.style.backgroundColor = 'transparent';
+                btn.style.color = 'var(--text-main)';
+                btn.style.background = 'transparent';
             }
             renderCategories();
         }
 
-        // 刪除指定物品
         function deleteItem(id) {
             const list = state.items[activePerson];
             const index = list.findIndex(item => item.id === id);
@@ -873,7 +933,6 @@
             showUndoToast(`已刪除「${removed.text}」`);
         }
 
-        // 復原剛刪除的項目或大項
         function undoLastDelete() {
             if (!lastDeleted) return;
             const { type, person } = lastDeleted;
@@ -912,7 +971,6 @@
             toast.classList.add('opacity-0', 'pointer-events-none', 'translate-y-3');
         }
 
-        // 點擊整列切換勾選狀態
         function toggleCheck(id) {
             const item = state.items[activePerson].find(i => i.id === id);
             if (!item) return;
@@ -921,23 +979,21 @@
             renderAll();
         }
 
-        // 切換只看未打包
         function toggleUnpacked() {
             onlyUnpacked = !onlyUnpacked;
             const btn = document.getElementById('unpacked-btn');
             if (onlyUnpacked) {
-                btn.style.backgroundColor = 'var(--accent)';
+                btn.style.background = 'linear-gradient(135deg, #00897B 0%, #1E88E5 100%)';
                 btn.style.color = '#FFFFFF';
-                btn.style.borderColor = 'var(--accent)';
+                btn.style.borderColor = 'transparent';
             } else {
-                btn.style.backgroundColor = 'var(--bg-card)';
-                btn.style.color = 'var(--text-sub)';
+                btn.style.background = '#FFFFFF';
+                btn.style.color = 'var(--text-main)';
                 btn.style.borderColor = 'var(--border-color)';
             }
             renderCategories();
         }
 
-        // 搜尋過濾
         function handleSearch(val) {
             searchQuery = val.trim().toLowerCase();
             const clearBtn = document.getElementById('clear-search-btn');
@@ -954,7 +1010,6 @@
             handleSearch('');
         }
 
-        // 底部膠囊切換分類
         function selectCategory(catId) {
             activeCat = catId;
             if (catId !== 'all') {
@@ -968,7 +1023,6 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        // 飛航小徽章樣式對應
         function getBadgeStyle(tag) {
             if (tag === '須託運') return { cls: 'badge-checked', icon: '✈️' };
             if (tag === '須隨身手提') return { cls: 'badge-carryon', icon: '🎒' };
@@ -986,7 +1040,6 @@
             })[m]);
         }
 
-        // 更新總進度與個人進度
         function updateProgress() {
             const xTotal = state.items.xuan.length;
             const xDone = state.items.xuan.filter(i => i.checked).length;
@@ -1009,45 +1062,43 @@
             const pDone = isXuan ? xDone : aDone;
             const pPct = pTotal === 0 ? 0 : Math.round((pDone / pTotal) * 100);
 
-            document.getElementById('person-progress-stat').textContent = `${isXuan ? '👩🏻 璇璇' : '👶🏻 啊依咕'}：已完成 ${pDone} / ${pTotal} 項 (${pPct}%)`;
+            document.getElementById('person-progress-stat').textContent = `${isXuan ? '🌺 璇璇' : '🌿 啊依咕'}：已完成 ${pDone} / ${pTotal} 項 (${pPct}%)`;
 
             const banner = document.getElementById('all-done-banner');
             if (pTotal > 0 && pDone === pTotal) {
                 banner.classList.remove('hidden');
                 banner.textContent = isXuan
-                    ? '🎉 太棒了！👩🏻 璇璇的所有行李都打包完成囉！'
-                    : '🎉 太棒了！👶🏻 啊依咕的所有用品都打包完成囉！';
+                    ? '✨ 奇蹟降臨！🌺 璇璇的所有行李都打包完成囉！'
+                    : '✨ 奇蹟降臨！🌿 啊依咕的所有用品都打包完成囉！';
             } else {
                 banner.classList.add('hidden');
             }
         }
 
-        // 渲染底部懸浮分類快速切換列
         function renderBottomNav() {
             const container = document.getElementById('bottom-nav-scroll');
-            const allOption = { id: 'all', name: '全部', emoji: activePerson === 'xuan' ? '✨' : '🧸' };
+            const allOption = { id: 'all', name: '全部', emoji: '🦋' };
             const cats = [allOption, ...state.categories[activePerson]];
             const items = state.items[activePerson];
 
-            container.innerHTML = cats.map(c => {
+            container.innerHTML = cats.map((c, idx) => {
                 const catItems = c.id === 'all' ? items : items.filter(i => i.cat === c.id);
                 const left = catItems.filter(i => !i.checked).length;
                 const isAllDone = catItems.length > 0 && left === 0;
                 const isActive = activeCat === c.id;
 
                 return `
-                    <button onclick="selectCategory('${c.id}')" class="shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold transition-all ${isActive ? 'text-white shadow-sm' : 'theme-soft border theme-border'}" style="${isActive ? 'background-color: var(--accent);' : 'color: var(--text-main);'}">
+                    <button onclick="selectCategory('${c.id}')" class="shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold transition-all ${isActive ? 'text-white shadow-sm' : 'theme-soft border theme-border'}" style="${isActive ? 'background: var(--magic-grad); box-shadow: 0 0 10px rgba(255, 179, 0, 0.45);' : 'color: var(--text-main);'}">
                         <span>${c.emoji}</span>
                         <span>${escapeHTML(c.name)}</span>
-                        <span class="text-[10px] px-1.5 py-0.2 rounded-full ${isActive ? 'bg-white/25 text-white' : (isAllDone ? 'theme-accent-light' : 'theme-yellow-pill')}">
-                            ${isAllDone ? '✓' : left}
+                        <span class="text-[10px] px-1.5 py-0.2 rounded-full ${isActive ? 'bg-white/25 text-white' : (isAllDone ? 'magic-glow-badge' : 'theme-gold-pill')}">
+                            ${isAllDone ? '★' : left}
                         </span>
                     </button>
                 `;
             }).join('');
         }
 
-        // 渲染分類清單卡片（預設收合，點選才展開）
         function renderCategories() {
             const container = document.getElementById('categories-container');
             const cats = state.categories[activePerson];
@@ -1057,10 +1108,11 @@
             let html = '';
             let visibleCount = 0;
 
-            targetCats.forEach(cat => {
+            targetCats.forEach((cat, index) => {
                 const allCatItems = items.filter(i => i.cat === cat.id);
                 const doneCount = allCatItems.filter(i => i.checked).length;
                 const isCatComplete = allCatItems.length > 0 && doneCount === allCatItems.length;
+                const doorClass = `door-bar-${index % 6}`;
 
                 const filtered = allCatItems.filter(item => {
                     if (onlyUnpacked && item.checked) return false;
@@ -1081,30 +1133,28 @@
                 const isExpanded = Boolean(expandedCats[activePerson][cat.id] || searchQuery || onlyUnpacked);
 
                 html += `
-                    <section class="rounded-2xl theme-card overflow-hidden">
-                        <!-- 分類標題列（點擊展開或縮起） -->
-                        <div onclick="toggleCategoryExpand('${cat.id}')" class="flex items-center justify-between px-3.5 py-3 cursor-pointer select-none transition-colors ${isExpanded ? 'border-b theme-border theme-soft/60' : ''}">
+                    <section class="rounded-2xl magic-card ${doorClass} overflow-hidden">
+                        <!-- 奇蹟房門分類標題列（點擊展開或縮起） -->
+                        <div onclick="toggleCategoryExpand('${cat.id}')" class="flex items-center justify-between px-3.5 py-3 cursor-pointer select-none transition-colors ${isExpanded ? 'border-b theme-border theme-soft/70' : ''}">
                             <div class="flex items-center gap-2 min-w-0">
                                 <span class="text-base shrink-0">${cat.emoji}</span>
-                                <h2 class="text-[14px] font-bold truncate" style="color: var(--text-main);">${escapeHTML(cat.fullTitle)}</h2>
-                                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0 ${isCatComplete ? 'theme-accent-light' : 'theme-yellow-pill'}">
-                                    ${isCatComplete ? '✓ 完成' : `${doneCount}/${allCatItems.length}`}
+                                <h2 class="font-magic text-[14px] font-bold truncate" style="color: var(--text-main);">${escapeHTML(cat.fullTitle)}</h2>
+                                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0 ${isCatComplete ? 'magic-glow-badge' : 'theme-gold-pill'}">
+                                    ${isCatComplete ? '★ 完成' : `${doneCount}/${allCatItems.length}`}
                                 </span>
                             </div>
 
                             <div class="flex items-center gap-1 shrink-0">
-                                <!-- 新增此分類物品小按鈕 -->
-                                <button onclick="openAddForCategory(event, '${cat.id}')" title="在此大項新增物品" class="w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold active:scale-90" style="color: var(--accent-dark);">
+                                <button onclick="openAddForCategory(event, '${cat.id}')" title="在此大項新增物品" class="w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold active:scale-90" style="color: var(--accent);">
                                     ＋
                                 </button>
 
-                                <!-- 編輯模式下可刪除整個大項 -->
                                 ${isEditMode ? `
-                                    <button onclick="deleteCategory(event, '${cat.id}')" title="刪除此大項" class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold" style="background-color: #FBEAEA; color: #9E3434;">
+                                    <button onclick="deleteCategory(event, '${cat.id}')" title="刪除此大項" class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold" style="background-color: #FCE4EC; color: #AD1457;">
                                         ×
                                     </button>
                                 ` : `
-                                    <span class="w-6 h-6 flex items-center justify-center text-xs chevron-icon ${isExpanded ? 'chevron-open' : ''}" style="color: var(--text-muted);">
+                                    <span class="w-6 h-6 flex items-center justify-center text-xs chevron-icon ${isExpanded ? 'chevron-open' : ''}" style="color: var(--text-sub);">
                                         ▼
                                     </span>
                                 `}
@@ -1137,7 +1187,7 @@
                                             </div>
 
                                             ${isEditMode ? `
-                                                <button onclick="deleteItem('${item.id}')" title="刪除此項目" class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0" style="background-color: #FBEAEA; color: #9E3434;">
+                                                <button onclick="deleteItem('${item.id}')" title="刪除此項目" class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0" style="background-color: #FCE4EC; color: #AD1457;">
                                                     ×
                                                 </button>
                                             ` : ''}
@@ -1152,13 +1202,15 @@
 
             if (visibleCount === 0 && (onlyUnpacked || searchQuery)) {
                 html = `
-                    <div class="rounded-2xl theme-card py-10 px-4 text-center">
-                        <div class="text-2xl mb-1.5">🌿</div>
-                        <div class="text-xs font-bold mb-1" style="color: var(--text-main);">
-                            ${onlyUnpacked && !searchQuery ? '這一區的物品都打包完成囉！' : '找不到符合的物品'}
-                        </div>
-                        <div class="text-[11px]" style="color: var(--text-sub);">
-                            可點擊上方「＋ 新增」將需要的物品加入清單
+                    <div class="rounded-2xl magic-card overflow-hidden text-center">
+                        <div class="py-10 px-4">
+                            <div class="text-2xl mb-1.5">🦋</div>
+                            <div class="text-xs font-bold mb-1" style="color: var(--text-main);">
+                                ${onlyUnpacked && !searchQuery ? '這一區的物品都打包完成囉！' : '找不到符合的物品'}
+                            </div>
+                            <div class="text-[11px]" style="color: var(--text-sub);">
+                                可點擊上方「＋ 新增」將需要的物品加入清單
+                            </div>
                         </div>
                     </div>
                 `;
@@ -1174,13 +1226,12 @@
             updateExpandAllButton();
         }
 
-        // 二次確認視窗控制
         function openConfirmModal(action) {
             pendingModalAction = action;
             const modal = document.getElementById('confirm-modal');
             const title = document.getElementById('modal-title');
             const desc = document.getElementById('modal-desc');
-            const who = activePerson === 'xuan' ? '【👩🏻 璇璇】' : '【👶🏻 啊依咕の清單】';
+            const who = activePerson === 'xuan' ? '【🌺 璇璇】' : '【🌿 啊依咕の清單】';
 
             if (action === 'resetChecks') {
                 title.textContent = `重置 ${who} 勾選？`;
@@ -1218,7 +1269,6 @@
             closeConfirmModal();
         });
 
-        // 支援在輸入框按 Enter 直接送出
         document.getElementById('add-name-input').addEventListener('keypress', e => {
             if (e.key === 'Enter') addNewItem();
         });
