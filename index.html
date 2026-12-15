@@ -4,6 +4,77 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>行李確認清單</title>
+    <!-- 加入主畫面標題與全螢幕模式設定 -->
+    <meta name="apple-mobile-web-app-title" content="行李確認清單">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#FFF8E7">
+
+    <!-- 瀏覽器分頁預設行李圖示（SVG） -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23D81B60'/%3E%3Cstop offset='52%25' stop-color='%23F4511E'/%3E%3Cstop offset='100%25' stop-color='%23FFB300'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23bg)'/%3E%3Crect x='10' y='10' width='160' height='160' rx='32' fill='none' stroke='%23FFE082' stroke-width='3' opacity='0.75'/%3E%3Ctext x='90' y='118' font-size='92' text-anchor='middle'%3E%F0%9F%A7%B3%3C/text%3E%3Ctext x='138' y='52' font-size='28' text-anchor='middle'%3E%E2%9C%A8%3C/text%3E%3C/svg%3E">
+    <!-- iOS / Android 加入主畫面專用 PNG 圖示（由下方腳本自動繪製高解析行李箱圖案） -->
+    <link id="apple-touch-icon" rel="apple-touch-icon" sizes="180x180" href="">
+    <link id="shortcut-icon" rel="icon" type="image/png" sizes="180x180" href="">
+
+    <script>
+        // 在頁面解析當下立刻用 Canvas 繪製 180x180 高畫質 PNG 行李箱圖示，確保 iOS 加入主畫面能正確讀取
+        (function generateLuggageAppIcon() {
+            try {
+                const size = 180;
+                const canvas = document.createElement('canvas');
+                canvas.width = size;
+                canvas.height = size;
+                const ctx = canvas.getContext('2d');
+                if (!ctx) return;
+
+                // 1. 魔法滿屋鮮豔漸層底色（洋紅紫 → 珊瑚橘 → 陽光金黃）
+                const grad = ctx.createLinearGradient(0, 0, size, size);
+                grad.addColorStop(0, '#D81B60');
+                grad.addColorStop(0.52, '#F4511E');
+                grad.addColorStop(1, '#FFB300');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, size, size);
+
+                // 2. 內圈金色微光邊框
+                ctx.strokeStyle = 'rgba(255, 224, 130, 0.85)';
+                ctx.lineWidth = 4;
+                if (ctx.roundRect) {
+                    ctx.beginPath();
+                    ctx.roundRect(12, 12, size - 24, size - 24, 28);
+                    ctx.stroke();
+                } else {
+                    ctx.strokeRect(14, 14, size - 28, size - 28);
+                }
+
+                // 3. 中央繪製大行李箱圖案（使用系統原生 Emoji 搭配陰影）
+                ctx.save();
+                ctx.shadowColor = 'rgba(42, 22, 36, 0.28)';
+                ctx.shadowBlur = 10;
+                ctx.shadowOffsetY = 4;
+                ctx.font = '96px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('🧳', size / 2, size / 2 + 6);
+                ctx.restore();
+
+                // 4. 右上角點綴魔法星光
+                ctx.font = '28px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('✨', size - 38, 42);
+
+                const pngDataUrl = canvas.toDataURL('image/png');
+                const appleIcon = document.getElementById('apple-touch-icon');
+                const shortcutIcon = document.getElementById('shortcut-icon');
+                if (appleIcon) appleIcon.href = pngDataUrl;
+                if (shortcutIcon) shortcutIcon.href = pngDataUrl;
+            } catch (e) {
+                console.warn('產生主畫面圖示失敗', e);
+            }
+        })();
+    </script>
+
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -249,7 +320,7 @@
             <!-- 標題與兩人合計總進度 -->
             <div class="flex items-center justify-between gap-2 mb-2.5">
                 <div class="flex items-center gap-2 min-w-0">
-                    <div id="header-icon" class="w-9 h-9 rounded-2xl flex items-center justify-center text-lg text-white shrink-0" style="background: var(--magic-grad); box-shadow: 0 0 12px rgba(255, 179, 0, 0.45);">🦋</div>
+                    <div id="header-icon" class="w-9 h-9 rounded-2xl flex items-center justify-center text-lg text-white shrink-0" style="background: var(--magic-grad); box-shadow: 0 0 12px rgba(255, 179, 0, 0.45);">🧳</div>
                     <div class="min-w-0">
                         <h1 class="font-magic text-[15px] font-bold leading-tight truncate" style="color: var(--text-main);">行李確認清單</h1>
                         <p class="text-[11px] truncate" style="color: var(--text-sub);">進度自動儲存</p>
@@ -505,7 +576,7 @@
                 { id: 'x_50', cat: 'skincare', text: '私密油', checked: false },
                 { id: 'x_51', cat: 'skincare', text: '臉部油', checked: false },
 
-                // 💤 睡覺用品 (9 項，已移除三多芝麻明)
+                // 💤 睡覺用品 (9 項)
                 { id: 'x_52', cat: 'sleep', text: '耳塞', checked: false },
                 { id: 'x_53', cat: 'sleep', text: '耳機', checked: false },
                 { id: 'x_54', cat: 'sleep', text: '安眠藥', checked: false },
@@ -553,7 +624,7 @@
                 { id: 'x_91', cat: 'tech', text: '充電頭', checked: false }
             ],
             ayigu: [
-                // 🍼 吃吃 (19 項，已加入奶瓶、奶瓶清潔劑、奶瓶刷、奶瓶晾乾架)
+                // 🍼 吃吃 (19 項)
                 { id: 'a_1', cat: 'eat', text: 'Q貝', checked: false },
                 { id: 'a_2', cat: 'eat', text: '奶粉', checked: false },
                 { id: 'a_3', cat: 'eat', text: '零食', checked: false },
@@ -587,7 +658,7 @@
                 { id: 'a_25', cat: 'wear', text: '外套', checked: false },
                 { id: 'a_26', cat: 'wear', text: '平安符', checked: false },
 
-                // 🎒 隨身包包 (9 項，已加入小餅乾、水壺、小玩具、畫筆、畫本)
+                // 🎒 隨身包包 (9 項)
                 { id: 'a_27', cat: 'bag', text: '防蚊液', tag: '液體限制', checked: false },
                 { id: 'a_28', cat: 'bag', text: '酒精紙巾', checked: false },
                 { id: 'a_29', cat: 'bag', text: '濕紙巾', checked: false },
@@ -681,7 +752,7 @@
 
             if (person === 'ayigu') {
                 document.body.classList.add('theme-ayigu');
-                document.getElementById('header-icon').textContent = '🌿';
+                document.getElementById('header-icon').textContent = '🧳';
 
                 tabAyigu.style.background = 'linear-gradient(135deg, #00897B 0%, #1E88E5 100%)';
                 tabAyigu.style.color = '#FFFFFF';
@@ -698,7 +769,7 @@
                 badgeXuan.style.color = 'var(--text-sub)';
             } else {
                 document.body.classList.remove('theme-ayigu');
-                document.getElementById('header-icon').textContent = '🦋';
+                document.getElementById('header-icon').textContent = '🧳';
 
                 tabXuan.style.background = 'linear-gradient(135deg, #D81B60 0%, #F4511E 100%)';
                 tabXuan.style.color = '#FFFFFF';
